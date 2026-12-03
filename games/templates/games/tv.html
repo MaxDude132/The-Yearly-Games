@@ -1,7 +1,7 @@
 {% extends "games/base.html" %}
 {% load i18n %}
 {% block body %}
-    <header class="flex items-center justify-between gap-6 border-b px-8 py-5 {% if is_night %}border-moon{% else %}border-line{% endif %}">
+    <header class="flex flex-wrap items-center justify-between gap-6 border-b px-8 py-5 {% if is_night %}border-moon{% else %}border-line{% endif %}">
       <div>
         <h1 class="m-0 font-display text-[clamp(2.4rem,5vw,4.5rem)] leading-none font-black tracking-[.03em] uppercase">{{ title }}</h1>
         {% if not waiting %}<span class="text-[clamp(1rem,1.6vw,1.6rem)] text-moss tabular-nums">{{ alive_count }} / {{ total }} {% translate "alive" %}</span>{% endif %}
@@ -14,9 +14,9 @@
     </header>
     {% if waiting %}
     <main class="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-      <div class="w-[min(60vh,28rem)] [&_svg]:h-auto [&_svg]:w-full">{{ join.qr }}</div>
+      <div class="w-[min(60vh,28rem,100%)] [&_svg]:h-auto [&_svg]:w-full">{{ join.qr }}</div>
       <p class="m-0 text-[clamp(1.2rem,2.4vw,2.2rem)]">{% translate "Scan to choose your tribute and play on your own phone." %}</p>
-      <p class="m-0 text-gold">{{ join.url }}</p>
+      <p class="m-0 break-all text-gold">{{ join.url }}</p>
     </main>
     {% else %}
     {# Big letters: the room reads it from the sofa. #}
