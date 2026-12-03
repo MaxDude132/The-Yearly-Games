@@ -27,7 +27,9 @@ def join_code(game):
 
 def qr_svg(url):
     """The QR code for a link, as inline SVG, light squares on the page's dark background."""
-    return segno.make(url, error="m").svg_inline(scale=6, border=2, dark="#101913", light="#ece6d3")
+    return segno.make(url, error="m").svg_inline(
+        scale=6, border=2, dark="#101913", light="#ece6d3", omitsize=True
+    )  # viewBox: scales to its box
 
 
 def bump(game):
