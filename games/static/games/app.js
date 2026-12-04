@@ -137,11 +137,42 @@ if (cannonToggle) {
 }
 
 const sky = document.querySelector('[data-fallen]');
+
+// On the TV, the screen goes dark and counts down before the faces of the fallen appear,
+// once per round. The faces and the shots wait for it (--suspense, suspenseMs).
+const SUSPENSE_SECONDS = 3;
+const suspenseScreen = document.querySelector('[data-suspense]');
+const suspenseKey = sky && `suspense-${sky.dataset.round}`;
+let suspenseMs = 0;
+if (sky && suspenseScreen && !sessionStorage.getItem(suspenseKey)) {
+  sessionStorage.setItem(suspenseKey, 'shown');
+  suspenseMs = SUSPENSE_SECONDS * 1000;
+  sky.style.setProperty('--suspense', `${SUSPENSE_SECONDS}s`);
+  const overlay = document.createElement('div');
+  overlay.className = 'fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-ground/95 text-center';
+  overlay.innerHTML = '<p class="m-0 font-display text-[clamp(2rem,5vw,4.5rem)] font-black text-moss uppercase"></p>'
+    + '<p class="m-0 font-display text-[clamp(5rem,14vw,12rem)] leading-none font-black text-blood tabular-nums"></p>';
+  const [label, count] = overlay.children;
+  label.textContent = suspenseScreen.dataset.suspense;
+  let left = SUSPENSE_SECONDS;
+  count.textContent = left;
+  document.body.append(overlay);
+  const tick = setInterval(() => {
+    left -= 1;
+    count.textContent = left;
+    if (left > 0) return;
+    clearInterval(tick);
+    overlay.remove();
+    sky.scrollIntoView({ block: 'center' });
+  }, 1000);
+}
+
 const skyKey = sky && `cannons-${sky.dataset.round}`;
 if (sky && cannonsOn() && !sessionStorage.getItem(skyKey)) {
   sessionStorage.setItem(skyKey, 'fired'); // the page reloads often: fire once per round
   const audio = new AudioContext();
-  const fire = () => sky.querySelectorAll('figure').forEach((_, order) => boom(audio, order * CANNON_STAGGER));
+  const fire = () => sky.querySelectorAll('figure')
+    .forEach((_, order) => boom(audio, suspenseMs + order * CANNON_STAGGER));
   if (audio.state === 'running') fire();
   // shortcut: a browser may block sound until the page is touched; then the shots wait for the first tap.
   else document.addEventListener('pointerdown', () => audio.resume().then(fire), { once: true });

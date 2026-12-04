@@ -41,3 +41,19 @@ class TvTests(TestCase):
 
     def test_a_wrong_code_is_not_found(self):
         self.assertEqual(self.tv.get("/tv/nope/").status_code, 404)
+
+    def test_the_final_two_face_off_after_a_countdown(self):
+        self.client.post("/roster/", setup_form(self.game, lambda position: False, action="start"))
+        self.game.refresh_from_db()
+        while self.game.tributes.filter(alive=True).count() > 2 and not self.game.winner_id:
+            services.start_round(self.game)
+            self.game.refresh_from_db()
+        page = self.tv.get(self.url + "?new=1").content.decode()
+        if self.game.winner_id:  # rarely, the last three fall to two and one in the same round
+            self.assertNotIn("data-duel", page)
+            return
+        duel = page[page.index("data-duel") : page.index("</section>")]
+        for tribute in self.game.tributes.filter(alive=True):
+            self.assertIn(tribute.name or f"Tribute {tribute.position + 1}", duel)
+        self.assertIn("data-suspense", page)
+        self.assertNotIn("data-duel", self.client.get("/").content.decode())  # the TV only

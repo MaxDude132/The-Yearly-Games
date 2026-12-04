@@ -515,3 +515,6 @@ msgstr "Tombé au combat"
 
 msgid "%(cheers)s cheers from the crowd"
 msgstr "%(cheers)s encouragements de la foule"
+
+msgid "The cannons sound…"
+msgstr "Les canons retentissent…"

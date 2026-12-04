@@ -22,7 +22,8 @@
     </main>
     {% else %}
     {# Big letters: the room reads it from the sofa. #}
-    <main class="overflow-y-auto px-8 py-6 text-[clamp(1.2rem,2.2vw,2.1rem)] after:block after:h-[60vh] after:content-['']" id="story" data-first-new="{{ first_new }}">
+    <main class="overflow-y-auto px-8 py-6 text-[clamp(1.2rem,2.2vw,2.1rem)] after:block after:h-[60vh] after:content-['']" id="story" data-first-new="{{ first_new }}" data-suspense="{% translate 'The cannons sound…' %}">
+      {% if duel %}{% include "games/_duel.html" %}{% endif %}
       {% include "games/_story.html" %}
       {% if recap %}{% include "games/_recap.html" %}{% endif %}
     </main>

@@ -184,6 +184,7 @@ def _game_page(request, game, template="games/game.html", **extra):
             "titles": _titles(game, arena, rows, names) if arena.winner else [],
             "predictions": _predictions(game, arena, rows, names, victor_names) if arena.winner else [],
             "favourite": _favourite(game, names) if not arena.winner else None,
+            "duel": cards[:2] if len(arena.living()) == 2 and not arena.winner else None,  # alive first
             "share_url": history.share_url(request, game),
             "confirm_quit": "confirm_quit" in request.GET,
             "can_undo": undo.can_undo(game),

@@ -1,0 +1,16 @@
+{% load i18n %}{# On the TV, when two tributes are left: the final duel, face to face. #}
+<section class="mb-8 flex flex-col items-center gap-4 rounded-md border-2 border-ember p-6" data-duel>
+  <h2 class="m-0 font-display text-[clamp(1.8rem,4vw,3.5rem)] leading-none font-black tracking-[.06em] text-ember uppercase">{% translate "The final two" %}</h2>
+  <div class="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-6">
+    {% for card in duel %}
+    <div class="flex flex-col items-center gap-2 text-center motion-safe:animate-decision-in">
+      <div class="[&>*]:size-32 [&>*]:text-4xl">{% include "games/_avatar.html" with tribute=card.tribute letters=card.letters big=True %}</div>
+      <span class="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-none font-black uppercase wrap-anywhere">{{ card.name }}</span>
+      <span class="rounded-full border px-2 py-0.5 text-base {{ card.status_classes }}">{{ card.status_text }}</span>
+      <span class="text-moss">{% for part in card.details %}{% if not forloop.first %} · {% endif %}{{ part }}{% endfor %}</span>
+      {% if card.items %}<div class="flex flex-wrap justify-center gap-1.5">{% for item in card.items %}<span class="rounded border border-line px-2 py-0.5 text-gold">{{ item }}</span>{% endfor %}</div>{% endif %}
+    </div>
+    {% if forloop.first %}<span class="font-display text-[clamp(2rem,5vw,4.5rem)] font-black text-gold" aria-hidden="true">VS</span>{% endif %}
+    {% endfor %}
+  </div>
+</section>

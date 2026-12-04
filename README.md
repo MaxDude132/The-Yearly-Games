@@ -32,6 +32,7 @@ What makes each game different:
 - **History:** every finished Games (not rehearsals) is kept with everyone's place, kills and bet points. "Share the recap" gives a link anyone can open (/recap/<code>/). The hall of fame (/hall/) lists every victor by edition, with the past victors you entered, plus records: most wins, most kills in one Games, most kills ever, best bettors ever.
 - **The crowd (phones):** before the gong, players secretly predict the victor (5 points) and the first to fall (3 points), revealed in the recap and added to the bet scores. During the Games, they cheer for a crowd favourite (one cheer per round, shown on the TV and the host's screen) and send emoji that float up on the TV with their name.
 - **Titles:** the recap gives titles such as So close, First to fall, Pacifist, Went down swinging and Crowd favourite. The shared recap shows them too.
+- **On the TV:** before the faces of a round's fallen appear, the screen goes dark and counts down from 3 (once per round). When two tributes are left, "The final two" face off at the top with their photos, kills and items.
 - **Recap:** the end of the game lists the victor's kills, the deadliest tribute, the turning points (betrayals, mercy, bounties, revenge) and the best guessers.
 - **Final duel:** the last two each pick a tactic (charge, ambush, wait). It works like rock-paper-scissors: the better tactic gives an edge, but luck decides.
 - **Save:** the game is saved on the server after every round and belongs to your browser (a session cookie). Close the page and pick up later.
