@@ -10,6 +10,7 @@
 from django.db import transaction
 
 from games import models, services
+from games.models import Cheer, Prediction
 
 
 class CannotReplay(Exception):
@@ -58,6 +59,8 @@ def _replay_without_last_round(game):
 
     services.clear_arena(game)
     game.bets.update(points=None)  # scored again as the nights are replayed
+    Prediction.objects.filter(game=game).update(points=None)  # the Games is not over any more
+    Cheer.objects.filter(game=game, round__gte=undone.number).delete()  # cheered after the undone round
     catalogue = services.load_catalogue()
     for played in rounds:
         _set_present(game, played.present_tributes.all(), played.present_victors.all())

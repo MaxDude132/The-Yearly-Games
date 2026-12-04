@@ -2,6 +2,7 @@
 answer their own questions, see their character and bet on the night. The host's screen keeps
 working as before (views.py): the host can still answer for anyone."""
 
+import time
 from functools import wraps
 
 from django.db import transaction
@@ -11,7 +12,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from games import bets as bet_tools
-from games import phone_extras, players, services, views
+from games import crowd, phone_extras, players, services, views
 from games.engine.dice import Dice
 from games.engine.rounds import is_night_round
 from games.engine.state import Victor
@@ -51,7 +52,8 @@ def play(request, game):
     if row is None:
         return _choose_seat_page(request, game)
     if game.status == Game.Status.SETUP:
-        return render(request, "games/play.html", _base(game, kind, row) | {"waiting_to_start": True})
+        context = _base(game, kind, row) | _crowd(game, kind, row) | {"waiting_to_start": True}
+        return render(request, "games/play.html", context)
     return _playing_page(request, game, kind, row)
 
 
@@ -123,6 +125,7 @@ def _playing_page(request, game, kind, row):
         context["victor_games"] = _("%(nth)s Games") % {"nth": ordinal(row.edition, current_language())}
 
     context["powers"] = phone_extras.powers(game, kind, row, arena)
+    context |= _crowd(game, kind, row)
 
     if players.decides(decision, kind, row):
         context["decision"] = views._decision_context(
@@ -154,6 +157,29 @@ def _playing_page(request, game, kind, row):
         }
     )
     return render(request, "games/play.html", context)
+
+
+def _crowd(game, kind, row):
+    """The predictions, cheers and reactions this player can send right now (crowd.py)."""
+    tributes = [
+        {"position": t.position, "name": display_name(t), "alive": t.alive}
+        for t in game.tributes.order_by("position")
+    ]
+    context = {}
+    if crowd.can_predict(game):
+        mine = crowd.my_prediction(game, kind, row)
+        context["prediction"] = {
+            "tributes": tributes,
+            "winner": mine.winner.position if mine and mine.winner else None,
+            "first_to_fall": mine.first_to_fall.position if mine and mine.first_to_fall else None,
+        }
+    if crowd.can_cheer(game, row):
+        mine = crowd.my_cheer(game, kind, row)
+        living = [tribute for tribute in tributes if tribute["alive"]]
+        context["cheer"] = {"tributes": living, "current": mine.position if mine else None}
+    if game.status == Game.Status.PLAYING:
+        context["reactions"] = crowd.REACTIONS
+    return context
 
 
 # ---------- actions ----------
@@ -202,6 +228,47 @@ def bet(request, game):
     if row and services.waiting_decision(game) is None:
         bet_tools.place_bet(game, kind, row, int(target) if target.isdigit() else None)
     return _home(game)
+
+
+@require_POST
+@with_join_game
+def predict(request, game):
+    kind, row = players.my_seat(game, request.session)
+    if row:
+        crowd.predict(game, kind, row, _position(request, "winner"), _position(request, "first_to_fall"))
+    return _home(game)
+
+
+@require_POST
+@with_join_game
+def cheer(request, game):
+    kind, row = players.my_seat(game, request.session)
+    if row:
+        crowd.cheer(game, kind, row, _position(request, "tribute"))
+    return _home(game)
+
+
+def _position(request, field):
+    value = request.POST.get(field, "")
+    return int(value) if value.isdigit() else None
+
+
+REACTION_COOLDOWN = 0.7  # seconds between two reactions from the same phone
+
+
+@require_POST
+def react(request, code):
+    """An emoji for the TV. Nothing reloads (no bump): the TV fetches reactions on its own."""
+    game = Game.objects.filter(join_code=code).first()
+    if game is None:
+        raise Http404("No game with this code")
+    kind, row = players.my_seat(game, request.session)
+    now = time.monotonic()
+    if row and now - request.session.get("reacted_at", 0) > REACTION_COOLDOWN:
+        request.session["reacted_at"] = now
+        name = victor_display_name(row) if kind == players.VICTOR else display_name(row)
+        crowd.react(game, name, request.POST.get("emoji", ""))
+    return JsonResponse({"ok": True})
 
 
 @require_GET

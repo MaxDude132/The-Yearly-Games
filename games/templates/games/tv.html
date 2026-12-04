@@ -1,10 +1,12 @@
 {% extends "games/base.html" %}
 {% load i18n %}
 {% block body %}
+    <div hidden data-reaction-feed data-url="{{ reaction_feed.url }}" data-after="{{ reaction_feed.after }}"></div>
     <header class="flex flex-wrap items-center justify-between gap-6 border-b px-8 py-5 {% if is_night %}border-moon{% else %}border-line{% endif %}">
       <div>
         <h1 class="m-0 font-display text-[clamp(2.4rem,5vw,4.5rem)] leading-none font-black tracking-[.03em] uppercase">{{ title }}</h1>
         {% if not waiting %}<span class="text-[clamp(1rem,1.6vw,1.6rem)] text-moss tabular-nums">{{ alive_count }} / {{ total }} {% translate "alive" %}</span>{% endif %}
+        {% if favourite %}<span class="ml-3 text-[clamp(1rem,1.6vw,1.6rem)] text-ember" data-favourite>❤️ {{ favourite.name }} ({{ favourite.cheers }})</span>{% endif %}
         {% if rehearsal %}<span class="ml-3 rounded-md border border-gold px-2 py-0.5 text-gold">🧪 {% translate "Rehearsal: nothing here counts" %}</span>{% endif %}
       </div>
       <div class="flex items-center gap-4">

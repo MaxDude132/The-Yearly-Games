@@ -1,0 +1,36 @@
+{% load i18n %}{# On a player's phone: predictions before the gong, the crowd favourite, emoji for the TV (crowd.py). #}
+{% if prediction %}
+<form method="post" action="{% url 'play_predict' game.join_code %}" class="flex flex-col gap-2 rounded-md border border-gold p-4" data-prediction>{% csrf_token %}
+  <h2 class="m-0 font-display text-2xl leading-none font-bold tracking-[.06em] text-gold uppercase">{% translate "Your predictions" %}</h2>
+  <p class="m-0 text-sm text-moss">{% translate "Secret until the recap. 5 points if you name the victor, 3 if you name the first to fall. Locked at the gong." %}</p>
+  <label class="flex flex-col gap-1 text-sm">{% translate "Who wins?" %}
+    <select name="winner" class="rounded-md border border-line bg-panel px-2 py-2">
+      <option value="">—</option>
+      {% for tribute in prediction.tributes %}<option value="{{ tribute.position }}" {% if tribute.position == prediction.winner %}selected{% endif %}>{{ tribute.name }}</option>{% endfor %}
+    </select></label>
+  <label class="flex flex-col gap-1 text-sm">{% translate "Who falls first?" %}
+    <select name="first_to_fall" class="rounded-md border border-line bg-panel px-2 py-2">
+      <option value="">—</option>
+      {% for tribute in prediction.tributes %}<option value="{{ tribute.position }}" {% if tribute.position == prediction.first_to_fall %}selected{% endif %}>{{ tribute.name }}</option>{% endfor %}
+    </select></label>
+  <button type="submit" class="btn">{% translate "Save my predictions" %}</button>
+</form>
+{% endif %}
+
+{% if cheer %}
+<form method="post" action="{% url 'play_cheer' game.join_code %}" class="flex flex-col gap-2 rounded-md border border-ember p-4" data-cheer>{% csrf_token %}
+  <h2 class="m-0 font-display text-2xl leading-none font-bold tracking-[.06em] text-ember uppercase">❤️ {% translate "Crowd favourite" %}</h2>
+  <p class="m-0 text-sm text-moss">{% translate "Cheer for a tribute: one cheer per round. The favourite shows on the TV." %}</p>
+  <select name="tribute" class="rounded-md border border-line bg-panel px-2 py-2">
+    <option value="">—</option>
+    {% for tribute in cheer.tributes %}<option value="{{ tribute.position }}" {% if tribute.position == cheer.current %}selected{% endif %}>{{ tribute.name }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn">{% if cheer.current is not None %}{% translate "Change my cheer" %}{% else %}{% translate "Cheer" %}{% endif %}</button>
+</form>
+{% endif %}
+
+{% if reactions %}
+<div class="flex justify-between gap-1 rounded-md border border-line p-2" data-reactions data-react-url="{% url 'play_react' game.join_code %}">
+  {% for emoji in reactions %}<button type="button" class="btn flex-1 px-0 text-2xl" data-emoji="{{ emoji }}" aria-label="{{ emoji }}">{{ emoji }}</button>{% endfor %}
+</div>
+{% endif %}

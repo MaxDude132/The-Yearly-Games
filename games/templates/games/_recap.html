@@ -2,10 +2,16 @@
 <div class="mt-6 flex max-w-[65ch] flex-col gap-2 rounded-md border border-gold p-4" data-recap>
   <h2 class="m-0 font-display text-2xl leading-none font-bold tracking-[.06em] text-gold uppercase">{% translate "Recap" %}</h2>
   <p class="m-0">{% blocktranslate with name=recap.winner kills=recap.winner_kills %}{{ name }} wins with {{ kills }} kills.{% endblocktranslate %}{% if recap.deadliest and recap.deadliest != recap.winner %} {% blocktranslate with name=recap.deadliest kills=recap.deadliest_kills %}The deadliest tribute was {{ name }}, with {{ kills }} kills.{% endblocktranslate %}{% endif %}</p>
+  {% include "games/_titles.html" %}
   {% if recap.moments %}<h3 class="m-0 text-sm tracking-widest text-ember uppercase">{% translate "Turning points" %}</h3>
   <ul class="m-0 flex list-none flex-col gap-1 p-0 [&_b]:font-semibold">{% for moment in recap.moments %}<li>{{ moment }}</li>{% endfor %}</ul>{% endif %}
   {% if scores %}<h3 class="m-0 text-sm tracking-widest text-ember uppercase">{% translate "Best guesses" %}</h3>
   <ol class="m-0 pl-5">{% for score in scores %}<li>{{ score.name }}: {{ score.points }} {% translate "points" %}</li>{% endfor %}</ol>{% endif %}
+  {% if predictions %}<h3 class="m-0 text-sm tracking-widest text-ember uppercase">{% translate "Predictions" %}</h3>
+  <ul class="m-0 flex list-none flex-col gap-1 p-0" data-predictions>{% for p in predictions %}<li><b class="font-semibold">{{ p.name }}</b>:
+    {% translate "victor" %} {{ p.winner|default:"—" }} {% if p.winner_right %}✅{% elif p.winner %}❌{% endif %} ·
+    {% translate "first to fall" %} {{ p.first_to_fall|default:"—" }} {% if p.first_right %}✅{% elif p.first_to_fall %}❌{% endif %}
+    <span class="text-moss">({{ p.points }} {% translate "points" %})</span></li>{% endfor %}</ul>{% endif %}
   {% if share_url and not tv %}<div class="flex flex-wrap gap-2">
     <button type="button" class="btn" data-share-url="{{ share_url }}" data-copied-label="{% translate 'Link copied' %}">🔗 {% translate "Share the recap" %}</button>
     <a class="btn" href="{% url 'hall' %}">🏆 {% translate "Hall of fame" %}</a>

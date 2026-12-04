@@ -449,3 +449,69 @@ msgstr "Lien copié"
 
 msgid "Share the recap"
 msgstr "Partager le récapitulatif"
+
+msgid "Your predictions"
+msgstr "Tes prédictions"
+
+msgid "Secret until the recap. 5 points if you name the victor, 3 if you name the first to fall. Locked at the gong."
+msgstr "Secrètes jusqu'au récapitulatif. 5 points si tu nommes le vainqueur, 3 si tu nommes le premier à tomber. Verrouillées au gong."
+
+msgid "Who wins?"
+msgstr "Qui gagne ?"
+
+msgid "Who falls first?"
+msgstr "Qui tombe en premier ?"
+
+msgid "Save my predictions"
+msgstr "Enregistrer mes prédictions"
+
+msgid "Crowd favourite"
+msgstr "Chouchou de la foule"
+
+msgid "Cheer for a tribute: one cheer per round. The favourite shows on the TV."
+msgstr "Encourage un tribut : un encouragement par tour. Le chouchou s'affiche à la télé."
+
+msgid "Change my cheer"
+msgstr "Changer mon encouragement"
+
+msgid "Cheer"
+msgstr "Encourager"
+
+msgid "Predictions"
+msgstr "Prédictions"
+
+msgid "victor"
+msgstr "vainqueur"
+
+msgid "first to fall"
+msgstr "premier à tomber"
+
+msgid "Titles"
+msgstr "Titres"
+
+msgid "So close"
+msgstr "Si près du but"
+
+msgid "The last to fall"
+msgstr "Le dernier à tomber"
+
+msgid "First to fall"
+msgstr "Premier à tomber"
+
+msgid "Gone before anyone else"
+msgstr "Parti avant tout le monde"
+
+msgid "Pacifist"
+msgstr "Pacifiste"
+
+msgid "Lasted the longest without a kill"
+msgstr "A tenu le plus longtemps sans tuer personne"
+
+msgid "%(kills)s kills, but fell anyway"
+msgstr "%(kills)s victimes, mais tombé quand même"
+
+msgid "Went down swinging"
+msgstr "Tombé au combat"
+
+msgid "%(cheers)s cheers from the crowd"
+msgstr "%(cheers)s encouragements de la foule"

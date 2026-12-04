@@ -11,7 +11,7 @@ import secrets
 from django.db import transaction
 
 from content import models as content
-from games import history, models
+from games import crowd, history, models
 from games.bets import score_bets
 from games.engine.catalogue import ArenaEvent, Catalogue, Item, Line
 from games.engine.dice import Dice
@@ -86,6 +86,8 @@ def reset_game(game):
     game.answers.all().delete()
     game.played_rounds.all().delete()
     game.bets.all().delete()
+    for crowd_model in (models.Prediction, models.Cheer, models.Reaction):
+        crowd_model.objects.filter(game=game).delete()
     if game.rehearsal:  # game night starts with every seat free
         game.tributes.update(phone_token="")
         game.victors.update(phone_token="")
@@ -247,6 +249,8 @@ def save_arena(game, arena):
     game.round_seed = None
     game.save()
     score_bets(game, arena, rows)
+    if arena.winner:
+        crowd.score_predictions(game, arena, rows)
     if arena.winner and not game.rehearsal:
         history.record(game, arena, rows)
 

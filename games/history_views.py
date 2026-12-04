@@ -3,7 +3,7 @@
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
-from games import history
+from games import history, titles
 from games.models import PastGame
 from games.views import with_game
 
@@ -17,4 +17,6 @@ def hall_of_fame(request, game):
 @require_GET
 def shared_recap(request, code):
     past = get_object_or_404(PastGame.objects.prefetch_related("tributes", "bet_scores"), share_code=code)
-    return render(request, "games/shared_recap.html", {"past": past, "winner": past.winner})
+    results = past.tributes.values("name", "place", "kills", "cheers")
+    context = {"past": past, "winner": past.winner, "titles": titles.titles(list(results))}
+    return render(request, "games/shared_recap.html", context)

@@ -163,3 +163,42 @@ document.addEventListener('click', async (event) => {
     prompt('', url); // no clipboard (plain http): show the link to copy by hand
   }
 });
+
+// Emoji reactions, sent from a phone without reloading the page.
+const reactionBar = document.querySelector('[data-reactions]');
+if (reactionBar) {
+  const token = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+  reactionBar.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-emoji]');
+    if (!button) return;
+    const body = new FormData();
+    body.append('emoji', button.dataset.emoji);
+    fetch(reactionBar.dataset.reactUrl, { method: 'POST', body, headers: { 'X-CSRFToken': token } }).catch(() => {});
+    button.animate([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], 250);
+  });
+}
+
+// On the TV, the reactions float up from the bottom of the screen with the sender's name.
+const REACTION_POLL = 1500; // milliseconds
+const REACTION_SHOWN = 4000; // as long as the float-up animation
+const reactionFeed = document.querySelector('[data-reaction-feed]');
+if (reactionFeed) {
+  let after = Number(reactionFeed.dataset.after);
+  const float = ({ id, emoji, name }) => {
+    after = Math.max(after, id);
+    const bubble = document.createElement('div');
+    bubble.className = 'pointer-events-none fixed bottom-4 z-30 flex flex-col items-center motion-safe:animate-float-up';
+    bubble.style.left = `${5 + Math.random() * 85}%`;
+    bubble.innerHTML = '<span class="text-7xl"></span><span class="rounded bg-panel/80 px-2 text-lg text-moss"></span>';
+    bubble.children[0].textContent = emoji;
+    bubble.children[1].textContent = name;
+    document.body.append(bubble);
+    setTimeout(() => bubble.remove(), REACTION_SHOWN);
+  };
+  setInterval(async () => {
+    try {
+      const response = await fetch(`${reactionFeed.dataset.url}?after=${after}`);
+      (await response.json()).reactions.forEach(float);
+    } catch { /* offline for a moment: the next poll catches up */ }
+  }, REACTION_POLL);
+}

@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from games import bets as bet_tools
-from games import history, players, services, undo
+from games import crowd, history, players, services, titles, undo
 from games import roster as roster_tools
 from games.engine.combat import strength_bonus
 from games.engine.dice import Dice
@@ -181,6 +181,9 @@ def _game_page(request, game, template="games/game.html", **extra):
             "bets": _bet_form(game, arena, decision, rows, names, victor_rows),
             "scores": _scores(game, names, victor_names),
             "recap": _recap(arena, translator, name_of, victor_name_of) if arena.winner else None,
+            "titles": _titles(game, arena, rows, names) if arena.winner else [],
+            "predictions": _predictions(game, arena, rows, names, victor_names) if arena.winner else [],
+            "favourite": _favourite(game, names) if not arena.winner else None,
             "share_url": history.share_url(request, game),
             "confirm_quit": "confirm_quit" in request.GET,
             "can_undo": undo.can_undo(game),
@@ -568,6 +571,40 @@ def _recap(arena, translator, name_of, victor_name_of):
         "deadliest_kills": deadliest.kills,
         "moments": moments,
     }
+
+
+def _titles(game, arena, rows, names):
+    """The recap's titles (titles.py) for the Games that just ended."""
+    cheers = crowd.cheer_counts(game)
+    return titles.titles(
+        [
+            {"name": names[t.id], "place": place, "kills": t.kills, "cheers": cheers.get(rows[t.id].pk, 0)}
+            for place, t in enumerate(history.standings(arena), start=1)
+        ]
+    )
+
+
+def _predictions(game, arena, rows, names, victor_names):
+    """Who predicted what before the gong, and whether they were right."""
+    first = crowd.first_to_fall(arena)
+    first_pk = rows[first].pk if first is not None else None
+    return [
+        {
+            "name": victor_names.get(p.victor.position) if p.victor else names[p.bettor.position],
+            "winner": names[p.winner.position] if p.winner else None,
+            "winner_right": p.winner_id == game.winner_id,
+            "first_to_fall": names[p.first_to_fall.position] if p.first_to_fall else None,
+            "first_right": p.first_to_fall_id is not None and p.first_to_fall_id == first_pk,
+            "points": p.points,
+        }
+        for p in crowd.scored_predictions(game)
+    ]
+
+
+def _favourite(game, names):
+    """The living tribute the crowd cheers for most, for the top bar."""
+    found = crowd.favourite(game)
+    return {"name": names[found[0].position], "cheers": found[1]} if found else None
 
 
 # ---------- hints in the pop-up ----------

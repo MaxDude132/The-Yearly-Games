@@ -5,6 +5,7 @@
       <div>
         {% include "games/_title.html" %}
         <span class="text-moss tabular-nums">{{ alive_count }} / {{ total }} {% translate "alive" %}</span>
+        {% if favourite %}<span class="ml-2 text-ember" data-favourite>❤️ {{ favourite.name }} ({{ favourite.cheers }})</span>{% endif %}
         {% if rehearsal %}<span class="ml-2 rounded-md border border-gold px-2 py-0.5 text-sm text-gold">🧪 {% translate "Rehearsal: nothing here counts" %}</span>{% endif %}
       </div>
       <div class="flex flex-wrap items-center gap-2.5">{% include "games/_join.html" with compact=True %}{% include "games/_language.html" %}</div>

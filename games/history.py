@@ -7,29 +7,34 @@ from django.db.models import Count, Max, Sum
 from django.urls import reverse
 
 from games import bets as bet_tools
-from games import players
+from games import crowd, players
 from games.models import PastBetScore, PastGame, PastTribute
 from games.render import display_name, victor_display_name
 
 TOP = 3  # how many names each hall of fame record lists
 
 
-def record(game, arena, rows):
-    """Keeps the Games that just ended: everyone's place, kills and bet points."""
+def standings(arena):
+    """The tributes of a finished Games, the victor first, then the last to fall, down to the first."""
     death_order = {tribute: order for order, tribute in enumerate(_fallen_in_order(arena))}
     others = [t for t in arena.tributes if t is not arena.winner]
-    # The last to fall gets 2nd place. Not in a cannon line (the final duel's loser): fell last.
+    # Not in a cannon line (the final duel's loser): fell last.
     others.sort(key=lambda t: death_order.get(t.id, len(death_order)), reverse=True)
+    return [arena.winner, *others]
 
+
+def record(game, arena, rows):
+    """Keeps the Games that just ended: everyone's place, kills, cheers and bet points."""
+    cheers = crowd.cheer_counts(game)
     past = PastGame.objects.create(
         game=game, edition=next_edition(game), days=arena.day, share_code=secrets.token_urlsafe(6)
     )
     PastTribute.objects.bulk_create(
         PastTribute(
             past_game=past, place=place, name=display_name(rows[t.id]), district=rows[t.id].district,
-            kills=t.kills, died_on_day=t.died_on_day,
+            kills=t.kills, died_on_day=t.died_on_day, cheers=cheers.get(rows[t.id].pk, 0),
         )
-        for place, t in enumerate([arena.winner, *others], start=1)
+        for place, t in enumerate(standings(arena), start=1)
     )  # fmt: skip
     PastBetScore.objects.bulk_create(
         PastBetScore(

@@ -246,6 +246,66 @@ class Bet(models.Model):
         return self.bettor or self.victor
 
 
+# ---------- the crowd: what players do from their phones that never changes the Games ----------
+
+
+class PlayerChoice(models.Model):
+    """Something a player chose: a tribute's player (bettor) or a past victor (victor), exactly one."""
+
+    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="+")
+    bettor = models.ForeignKey(Tribute, on_delete=models.CASCADE, related_name="+", null=True, blank=True)
+    victor = models.ForeignKey(PastVictor, on_delete=models.CASCADE, related_name="+", null=True, blank=True)
+
+    class Meta:
+        abstract = True
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(bettor__isnull=False, victor__isnull=True)
+                | models.Q(bettor__isnull=True, victor__isnull=False),
+                name="%(class)s_has_one_player",
+            ),
+        ]
+
+    @property
+    def player(self):
+        return self.bettor or self.victor
+
+
+class Prediction(PlayerChoice):
+    """Before the gong: who will win, who falls first. Scored when the Games ends."""
+
+    winner = models.ForeignKey(Tribute, on_delete=models.CASCADE, related_name="+", null=True, blank=True)
+    first_to_fall = models.ForeignKey(
+        Tribute, on_delete=models.CASCADE, related_name="+", null=True, blank=True
+    )
+    points = models.PositiveSmallIntegerField(null=True, blank=True)  # None until the Games ends
+
+    class Meta(PlayerChoice.Meta):
+        ordering = ["pk"]
+
+
+class Cheer(PlayerChoice):
+    """A vote for the crowd favourite: one per player per round (round: Game.round when cheered)."""
+
+    round = models.PositiveIntegerField()
+    tribute = models.ForeignKey(Tribute, on_delete=models.CASCADE, related_name="cheers")
+
+    class Meta(PlayerChoice.Meta):
+        ordering = ["pk"]
+
+
+class Reaction(models.Model):
+    """An emoji a player sent to the TV. Kept a couple of minutes, only for the TV to show it."""
+
+    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="reactions")
+    emoji = models.CharField(max_length=8)
+    name = models.CharField(max_length=30)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]
+
+
 # ---------- history: finished Games, for the hall of fame and the shared recap ----------
 
 
@@ -275,6 +335,7 @@ class PastTribute(models.Model):
     district = models.PositiveIntegerField()
     kills = models.PositiveIntegerField()
     died_on_day = models.PositiveIntegerField(default=0)
+    cheers = models.PositiveIntegerField(default=0)  # crowd favourite votes
 
     class Meta:
         ordering = ["place"]

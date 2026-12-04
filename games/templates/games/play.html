@@ -62,6 +62,8 @@
       </form>
       {% endif %}
 
+      {% include "games/_crowd_phone.html" %}
+
       <form method="post" action="{% url 'play_leave' game.join_code %}" class="mt-auto">{% csrf_token %}
         <button type="submit" class="btn text-sm text-moss">{% translate "Not you? Choose another seat" %}</button>
       </form>

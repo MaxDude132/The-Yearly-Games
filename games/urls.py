@@ -22,6 +22,10 @@ urlpatterns = [
     path("play/<str:code>/decision/", phone_views.decision, name="play_decision"),
     path("play/<str:code>/bet/", phone_views.bet, name="play_bet"),
     path("play/<str:code>/state/", phone_views.state, name="play_state"),
+    path("play/<str:code>/predict/", phone_views.predict, name="play_predict"),
+    path("play/<str:code>/cheer/", phone_views.cheer, name="play_cheer"),
+    path("play/<str:code>/react/", phone_views.react, name="play_react"),
     # The big screen: the story for the whole room, nothing to press
     path("tv/<str:code>/", tv_views.tv, name="tv"),
+    path("tv/<str:code>/reactions/", tv_views.reactions, name="tv_reactions"),
 ]

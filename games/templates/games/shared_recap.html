@@ -10,6 +10,7 @@
         {% blocktranslate with name=winner.name kills=winner.kills %}{{ name }} wins with {{ kills }} kills.{% endblocktranslate %}</p>
       <p class="m-0 text-moss">{{ past.finished_on|date:"DATE_FORMAT" }} · {% blocktranslate count days=past.days %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</p>
 
+      {% include "games/_titles.html" %}
       <h2 class="m-0 text-sm tracking-widest text-ember uppercase">{% translate "Final standings" %}</h2>
       <ol class="m-0 flex list-none flex-col gap-1 p-0" data-standings>
         {% for tribute in past.tributes.all %}<li class="flex gap-3 rounded-md border border-line bg-panel px-3 py-1.5 {% if forloop.first %}border-gold text-gold{% endif %}">

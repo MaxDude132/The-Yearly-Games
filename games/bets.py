@@ -90,9 +90,14 @@ def score_bets(game, arena, rows):
 
 
 def bet_scores(game):
-    """[(kind, row, points)] for everyone who bet, best first (tributes before victors on a tie)."""
+    """[(kind, row, points)] for everyone who bet or predicted, best first (tributes before victors
+    on a tie). Predictions (crowd.py) count once the Games is over."""
     totals = {}
-    for bet in game.bets.exclude(points=None).select_related("bettor", "victor"):
+    scored = [
+        *game.bets.exclude(points=None).select_related("bettor", "victor"),
+        *models.Prediction.objects.filter(game=game).exclude(points=None).select_related("bettor", "victor"),
+    ]
+    for bet in scored:
         kind = VICTOR if bet.victor_id else TRIBUTE
         key = (kind, bet.player.pk)
         _kind, row, points = totals.get(key, (kind, bet.player, 0))

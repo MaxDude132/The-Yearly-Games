@@ -1,0 +1,6 @@
+{% load i18n %}{# The recap's titles (titles.py). #}
+{% if titles %}<h3 class="m-0 text-sm tracking-widest text-ember uppercase">{% translate "Titles" %}</h3>
+<ul class="m-0 flex list-none flex-col gap-1.5 p-0" data-titles>{% for title in titles %}<li class="flex items-baseline gap-2">
+  <span aria-hidden="true">{{ title.icon }}</span>
+  <span><b class="font-semibold text-gold">{{ title.title }}</b>: {{ title.name }} <span class="text-moss">· {{ title.detail }}</span></span>
+</li>{% endfor %}</ul>{% endif %}
