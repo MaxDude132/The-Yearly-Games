@@ -18,7 +18,7 @@
   {% tailwind_css %}
 </head>
 {# data-live-url: app.js asks it for the game's version every few seconds and reloads when it changes. #}
-<body class="h-full bg-ground font-body text-base/[1.45] text-bone"{% if live_url %} data-live-url="{{ live_url }}" data-version="{{ version }}"{% endif %}>
+<body class="h-full bg-ground font-body text-base/[1.45] text-bone"{% if live_url %} data-live-url="{{ live_url }}" data-version="{{ version }}"{% endif %}{% if music %} data-music="{% static music %}"{% endif %}>
   <div class="fixed inset-x-0 top-0 z-30 hidden justify-center p-2" data-live-banner>
     <button type="button" class="btn border-gold bg-panel text-gold" data-live-reload>{% translate "Something changed: update" %}</button>
   </div>

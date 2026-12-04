@@ -26,6 +26,7 @@ def tv(request, game):
     }
     if game.status == Game.Status.SETUP:
         context = {
+            "music": views.MENU_MUSIC,
             "title": _("The Yearly Games"),
             "join": views._join(request, game),
             "version": game.version,

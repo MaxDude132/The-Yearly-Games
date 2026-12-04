@@ -518,3 +518,6 @@ msgstr "%(cheers)s encouragements de la foule"
 
 msgid "The cannons sound…"
 msgstr "Les canons retentissent…"
+
+msgid "Music"
+msgstr "Musique"

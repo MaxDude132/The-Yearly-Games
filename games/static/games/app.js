@@ -233,3 +233,31 @@ if (reactionFeed) {
     } catch { /* offline for a moment: the next poll catches up */ }
   }, REACTION_POLL);
 }
+
+// Background music: the menu's during setup, the Games' during the game (data-music on <body>).
+// Off until turned on in this browser, so the TV and the host's screen don't both play it.
+const musicFile = document.body.dataset.music;
+const musicToggle = document.querySelector('[data-music-toggle]');
+const musicOn = () => { try { return localStorage.getItem('music') === 'on'; } catch { return false; } };
+if (musicFile) {
+  const music = new Audio(musicFile);
+  music.loop = true;
+  music.volume = 0.5;
+  // The page reloads often: carry on where the song was.
+  const resumeKey = `music-at-${musicFile}`;
+  music.currentTime = Number(sessionStorage.getItem(resumeKey)) || 0;
+  addEventListener('pagehide', () => sessionStorage.setItem(resumeKey, music.currentTime));
+  // shortcut: a browser may block sound until the page is touched; then the music waits for the first tap.
+  const play = () => music.play()
+    .catch(() => document.addEventListener('pointerdown', () => musicOn() && music.play(), { once: true }));
+  if (musicOn()) play();
+  if (musicToggle) {
+    musicToggle.setAttribute('aria-pressed', musicOn());
+    musicToggle.addEventListener('click', () => {
+      try { localStorage.setItem('music', musicOn() ? 'off' : 'on'); } catch { return; }
+      musicToggle.setAttribute('aria-pressed', musicOn());
+      if (musicOn()) play();
+      else music.pause();
+    });
+  }
+}

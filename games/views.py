@@ -70,6 +70,7 @@ def _setup_page(request, game):
         request,
         "games/setup.html",
         {
+            "music": MENU_MUSIC,
             "rows": [{"tribute": row, "number": row.position + 1, "letters": _letters(row)} for row in rows],
             "victors": [
                 {"victor": row, "number": row.position + 1, "letters": _victor_letters(row)}
@@ -192,10 +193,15 @@ def _game_page(request, game, template="games/game.html", **extra):
             "join": _join(request, game),
             "live_url": reverse("state"),
             "version": game.version,
+            "music": GAMES_MUSIC,
         }
         | extra,
     )
 
+
+# Background music (static files), played by app.js once a browser turns it on.
+MENU_MUSIC = "games/music/menu.mp3"  # setup: "Advert Music" by blesksound
+GAMES_MUSIC = "games/music/games.mp3"  # during the Games: "Scary Music" by sub_clair
 
 FALLEN_STAGGER = 0.8  # seconds between two faces in the sky (and two cannon shots, see app.js)
 

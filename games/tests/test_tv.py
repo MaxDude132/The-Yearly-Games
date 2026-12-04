@@ -57,3 +57,14 @@ class TvTests(TestCase):
             self.assertIn(tribute.name or f"Tribute {tribute.position + 1}", duel)
         self.assertIn("data-suspense", page)
         self.assertNotIn("data-duel", self.client.get("/").content.decode())  # the TV only
+
+    def test_menu_music_during_setup_and_the_games_music_during_the_games(self):
+        self.assertIn("music/menu.mp3", self.client.get("/").content.decode())
+        self.assertIn("music/menu.mp3", self.tv.get(self.url).content.decode())
+        phone = Client()
+        self.assertNotIn(
+            "data-music=", phone.get(f"/play/{self.game.join_code}/").content.decode()
+        )  # phones stay quiet
+        self.client.post("/roster/", setup_form(self.game, action="start"))
+        self.assertIn("music/games.mp3", self.client.get("/").content.decode())
+        self.assertIn("music/games.mp3", self.tv.get(self.url).content.decode())

@@ -69,6 +69,7 @@
       <form method="get" action="{% url 'index' %}"><button type="submit" class="btn" name="confirm_quit" value="1">{% translate "Quit" %}</button></form>
       {% endif %}
       {% if rehearsal and not recap %}<form method="post" action="{% url 'skip' %}">{% csrf_token %}<button type="submit" class="btn">⏩ {% translate "Skip to the end" %}</button></form>{% endif %}
+      <button type="button" class="btn aria-pressed:border-gold aria-pressed:text-gold" data-music-toggle aria-pressed="false">🎵 {% translate "Music" %}</button>
       <button type="button" class="btn aria-pressed:border-gold aria-pressed:text-gold" data-cannon-toggle aria-pressed="false">💥 {% translate "Cannon sound" %}</button>
       {% if can_undo %}<form method="post" action="{% url 'undo' %}">{% csrf_token %}<button type="submit" class="btn">↶ {% translate "Undo" %}</button></form>{% endif %}
       <button type="button" class="btn hidden max-md:block" data-toggle-board data-board-label="{% translate 'Tributes' %}" data-story-label="{% translate 'Story' %}">{% translate "Tributes" %}</button>
