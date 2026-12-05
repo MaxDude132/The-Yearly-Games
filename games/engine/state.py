@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from .arena_map import plain_map
 from .catalogue import Item, Line
 from .memory import remember_kill
+from .places import line_for
 
 FEARED, HIDDEN, BETRAYER, MERCIFUL, TRUSTED = "feared", "hidden", "betrayer", "merciful", "trusted"
 FEARED_AFTER_KILLS = 3
@@ -149,6 +150,8 @@ class Arena:
         """zone: where it happens; by default where tribute a is."""
         if zone is None and a is not None:
             zone = a.zone
+        if zone is not None:  # "off a cliff" only where there are cliffs (places.py)
+            line = line_for(line, self.map.zones[zone].terrain, self.catalogue.variants(line.group))
         self.log.append(
             Entry(
                 style, line,

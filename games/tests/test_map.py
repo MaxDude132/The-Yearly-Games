@@ -73,7 +73,11 @@ class MovementTests(TestCase):
         arena = Arena(self.catalogue, Dice(3), tributes, lambda decision: 0)
         while not arena.winner:
             play_next_round(arena)
+        from games.engine.places import fits
+
         with_a_tribute = [entry for entry in arena.log if entry.a is not None]
+        for entry in with_a_tribute:  # nobody is pushed off a cliff in a wheat field
+            self.assertTrue(fits(entry.line, arena.map.zones[entry.zone].terrain), entry.line)
         self.assertTrue(all(entry.zone is not None for entry in with_a_tribute))
         self.assertTrue(all(entry.zone is None for entry in arena.log if entry.style.startswith("heading")))
 
