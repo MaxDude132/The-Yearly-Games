@@ -115,7 +115,10 @@ class MapPageTests(TestCase):
         self.assertIn("· ", host)  # story lines say where they happen
         self.assertIn("data-map", Client().get(f"/tv/{self.game.join_code}/").content.decode())
         phone_page = phone.get(f"/play/{self.game.join_code}/").content.decode()
-        self.assertIn('stroke="#f26a2e"', phone_page)  # Gaël's own tribute is circled
+        if self.game.tributes.get(position=0).alive:  # Gaël's own tribute is circled while alive
+            self.assertIn('stroke="#f26a2e"', phone_page)
+        else:
+            self.assertIn("💀", phone_page)
         self.assertEqual(self.game.map_positions.filter(round=1).count(), 24)
 
     def test_the_next_games_moves_on_to_the_next_arena(self):
