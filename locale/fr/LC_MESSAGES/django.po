@@ -728,3 +728,6 @@ msgstr "Lecture"
 
 msgid "Round"
 msgstr "Tour"
+
+msgid "Settings"
+msgstr "Réglages"

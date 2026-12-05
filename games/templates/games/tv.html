@@ -10,8 +10,7 @@
         {% if rehearsal %}<span class="ml-3 rounded-md border border-gold px-2 py-0.5 text-gold">🧪 {% translate "Rehearsal: nothing here counts" %}</span>{% endif %}
       </div>
       <div class="flex items-center gap-4">
-        <button type="button" class="btn aria-pressed:border-gold aria-pressed:text-gold" data-music-toggle aria-pressed="false">🎵 {% translate "Music" %}</button>
-        <button type="button" class="btn aria-pressed:border-gold aria-pressed:text-gold" data-cannon-toggle aria-pressed="false">💥 {% translate "Cannon sound" %}</button>
+        {% include "games/_settings.html" %}
         {% if not waiting %}<div class="w-28 [&_svg]:h-auto [&_svg]:w-full" title="{% translate 'Join on your phone' %}">{{ join.qr }}</div>{% endif %}
       </div>
     </header>

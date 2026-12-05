@@ -1,0 +1,10 @@
+{% load i18n %}{# ⚙️ The sound settings (and, on the host's screen, rarer actions). up: opens above the button (footer). #}
+<details class="relative" data-popover>
+  <summary class="btn list-none" aria-label="{% translate 'Settings' %}">⚙️</summary>
+  <div class="absolute {% if up %}bottom-full left-0 mb-2{% else %}top-full right-0 mt-2{% endif %} z-20 flex w-60 flex-col gap-2 rounded-md border border-line bg-panel p-3 shadow-lg">
+    <button type="button" class="btn w-full text-left aria-pressed:border-gold aria-pressed:text-gold" data-music-toggle aria-pressed="false">🎵 {% translate "Music" %}</button>
+    <button type="button" class="btn w-full text-left aria-pressed:border-gold aria-pressed:text-gold" data-cannon-toggle aria-pressed="false">💥 {% translate "Cannon sound" %}</button>
+    {% if rehearsal and not recap %}<form method="post" action="{% url 'skip' %}">{% csrf_token %}<button type="submit" class="btn w-full text-left">⏩ {% translate "Skip to the end" %}</button></form>{% endif %}
+    {% if quit %}<form method="get" action="{% url 'index' %}"><button type="submit" class="btn w-full text-left" name="confirm_quit" value="1">{% translate "Quit" %}</button></form>{% endif %}
+  </div>
+</details>

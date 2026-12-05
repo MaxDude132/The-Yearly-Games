@@ -66,19 +66,16 @@
         {% endif %}
       </aside>
     </div>
-    <footer class="flex gap-2.5 border-t border-line px-4 py-3">
+    {# On a phone everything must fit on one line: rare actions and sounds live in ⚙️. #}
+    <footer class="flex items-center gap-2 border-t border-line px-4 py-3">
       {% if confirm_quit %}
-      <form method="post" action="{% url 'quit' %}">{% csrf_token %}<button type="submit" class="btn">{% translate "Really quit?" %}</button></form>
-      {% else %}
-      <form method="get" action="{% url 'index' %}"><button type="submit" class="btn" name="confirm_quit" value="1">{% translate "Quit" %}</button></form>
+      <form method="post" action="{% url 'quit' %}">{% csrf_token %}<button type="submit" class="btn border-blood text-blood">{% translate "Really quit?" %}</button></form>
       {% endif %}
-      {% if rehearsal and not recap %}<form method="post" action="{% url 'skip' %}">{% csrf_token %}<button type="submit" class="btn">⏩ {% translate "Skip to the end" %}</button></form>{% endif %}
-      <button type="button" class="btn aria-pressed:border-gold aria-pressed:text-gold" data-music-toggle aria-pressed="false">🎵 {% translate "Music" %}</button>
-      <button type="button" class="btn aria-pressed:border-gold aria-pressed:text-gold" data-cannon-toggle aria-pressed="false">💥 {% translate "Cannon sound" %}</button>
-      {% if can_undo %}<form method="post" action="{% url 'undo' %}">{% csrf_token %}<button type="submit" class="btn">↶ {% translate "Undo" %}</button></form>{% endif %}
+      {% include "games/_settings.html" with up=True quit=True %}
+      {% if can_undo %}<form method="post" action="{% url 'undo' %}">{% csrf_token %}<button type="submit" class="btn" aria-label="{% translate 'Undo' %}">↶<span class="max-md:hidden"> {% translate "Undo" %}</span></button></form>{% endif %}
       <button type="button" class="btn hidden max-md:block" data-toggle-board data-board-label="{% translate 'Tributes' %}" data-story-label="{% translate 'Story' %}">{% translate "Tributes" %}</button>
-      <form method="post" action="{% url 'next_round' %}" id="next-round">{% csrf_token %}
-        <button type="submit" class="btn btn-main" {% if round_waiting %}disabled{% endif %}>{{ main_button }}</button>
+      <form method="post" action="{% url 'next_round' %}" id="next-round" class="min-w-0 flex-1">{% csrf_token %}
+        <button type="submit" class="btn btn-main w-full" {% if round_waiting %}disabled{% endif %}>{{ main_button }}</button>
       </form>
     </footer>
     {% if decision %}{% url 'decision' as decision_url %}{% include "games/_decision.html" with action=decision_url host=True %}

@@ -247,6 +247,11 @@ if (musicFile) {
   const resumeKey = `music-at-${musicFile}`;
   music.currentTime = Number(sessionStorage.getItem(resumeKey)) || 0;
   addEventListener('pagehide', () => sessionStorage.setItem(resumeKey, music.currentTime));
+  // Another app, another tab, the screen turned off: silence until the page is back.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) music.pause();
+    else if (musicOn()) play();
+  });
   // shortcut: a browser may block sound until the page is touched; then the music waits for the first tap.
   const play = () => music.play()
     .catch(() => document.addEventListener('pointerdown', () => musicOn() && music.play(), { once: true }));
