@@ -95,7 +95,9 @@ gunicorn.conf.py          the production web server
 ```
 
 ### Styling
-Templates use Tailwind utility classes. Colours and fonts are theme values in `theme/static_src/src/styles.css` (`bg-panel`, `text-gold`, `font-display`...). `make css` builds `theme/static/css/dist/styles.css`, which the `{% tailwind_css %}` tag in `base.html` links. The built file is not committed; the Docker build makes it. Tailwind only generates classes it finds in the templates, `app.js` and the Python files in `games/`. Write classes out in full there, never piece them together (`"text-" + colour` is invisible to Tailwind).
+The pages are rendered by the server. The scripts in `games/static/games/js/` add the small touches, one file per job: `page.js` swaps in the next page after a tap or a live update instead of reloading (so the music plays on and taps feel instant), and every other file sets its part up through `Games.onPage()`.
+
+Templates use Tailwind utility classes. Colours and fonts are theme values in `theme/static_src/src/styles.css` (`bg-panel`, `text-gold`, `font-display`...). `make css` builds `theme/static/css/dist/styles.css`, which the `{% tailwind_css %}` tag in `base.html` links. The built file is not committed; the Docker build makes it. Tailwind only generates classes it finds in the templates, the scripts in `games/static/games/js/` and the Python files in `games/`. Write classes out in full there, never piece them together (`"text-" + colour` is invisible to Tailwind).
 
 ### How a question pauses a round
 A web request cannot wait for a player to tap. So a round is replayed from its start each time: the same dice seed plus the answers saved so far give the same story, up to the first question with no answer. Nothing of an unfinished round is written to the story; when the last answer arrives, the round is saved. Answers are discarded once the round is saved.

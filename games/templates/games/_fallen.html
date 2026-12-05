@@ -1,4 +1,4 @@
-{% load i18n %}{# The faces of a round's fallen. app.js fires a cannon per face, after the TV's countdown. #}
+{% load i18n %}{# The faces of a round's fallen. js/sky.js fires a cannon per face, after the TV's countdown. #}
 <div class="mb-4 flex max-w-[65ch] flex-wrap gap-3 pl-3" data-fallen data-round="{{ round }}" aria-label="{% translate 'The fallen' %}">
   {% for face in fallen %}<figure class="m-0 flex w-18 flex-col items-center gap-1 text-center text-xs text-moss opacity-85 grayscale motion-safe:animate-fallen-in" style="animation-delay: calc(var(--suspense, 0s) + {{ face.delay }}s)">
     {% include "games/_avatar.html" with tribute=face.tribute letters=face.letters big=True %}

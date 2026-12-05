@@ -211,7 +211,7 @@ def _game_page(request, game, template="games/game.html", **extra):
     )
 
 
-# Background music (static files), played by app.js once a browser turns it on.
+# Background music (static files), played by js/music.js once a browser turns it on.
 MENU_MUSIC = "games/music/menu.mp3"  # setup: "Advert Music" by blesksound
 GAMES_MUSIC = "games/music/games.mp3"  # during the Games: "Scary Music" by sub_clair
 
@@ -261,7 +261,7 @@ def _replay(game, arena, rows, names, translator):
     return frames
 
 
-FALLEN_STAGGER = 0.8  # seconds between two faces in the sky (and two cannon shots, see app.js)
+FALLEN_STAGGER = 0.8  # seconds between two faces in the sky (and two cannon shots, see js/sky.js)
 
 
 def _fallen(entry, rows, names):
@@ -531,7 +531,7 @@ def undo_last(request, game):
 
 @require_GET
 def state(request):
-    """The game's version number, for app.js to know when to reload. Light: no lock, no game made."""
+    """The game's version number, for js/live.js to know when to update. Light: no lock, no game made."""
     game = Game.objects.filter(session_key=request.session.session_key or "").first()
     return JsonResponse({"version": game.version if game else 0})
 

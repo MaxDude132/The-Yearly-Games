@@ -1,4 +1,4 @@
-{% load i18n %}{# The recap's replay: the map after each round. app.js shows one frame at a time (data-replay). #}
+{% load i18n %}{# The recap's replay: the map after each round. js/replay.js shows one frame at a time (data-replay). #}
 <div class="flex flex-col gap-2 rounded-md border border-line p-3" data-replay>
   <h3 class="m-0 text-sm tracking-widest text-ember uppercase">🗺️ {% translate "Replay the Games" %}</h3>
   {% for frame in replay %}<div data-frame data-label="{{ frame.label }}" {% if not forloop.last %}hidden{% endif %}>{{ frame.svg }}</div>{% endfor %}

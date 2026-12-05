@@ -10,7 +10,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-2.5">{% include "games/_join.html" with compact=True %}{% include "games/_language.html" %}</div>
     </header>
-    {# Phones show either the story or the tribute board: app.js toggles .show-board on this element. #}
+    {# Phones show either the story or the tribute board: js/story.js toggles .show-board on this element. #}
     <div class="group grid min-h-0 flex-1 grid-cols-[1.25fr_1fr] max-md:grid-cols-1" id="stage">
       <section class="overflow-y-auto p-4 after:block after:h-[70vh] after:content-[''] max-md:group-[.show-board]:hidden" id="story" data-first-new="{{ first_new }}">
         {% include "games/_story.html" %}
@@ -29,9 +29,11 @@
           {% endif %}{% endfor %}
         </div>
         {% endif %}
+        {# On a phone held upright, the map comes after the story (beside it on wider screens). #}
+        <div class="mt-6 max-w-[65ch] md:hidden">{% include "games/_map.html" %}</div>
       </section>
       <aside class="flex flex-col gap-2 overflow-y-auto border-l border-line p-4 max-md:hidden max-md:border-0 max-md:group-[.show-board]:flex">
-        <details class="rounded-md border border-line p-2" open>
+        <details class="rounded-md border border-line p-2 max-md:hidden" open>
           <summary class="cursor-pointer text-sm text-moss">{% translate "Map" %}</summary>
           {% include "games/_map.html" %}
         </details>

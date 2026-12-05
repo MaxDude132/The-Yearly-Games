@@ -7,7 +7,7 @@
 /* Where class names are used. Python files are listed because some classes are picked there
    (for example the colour of a story line). Write those classes out in full, never build them from parts. */
 @source "../../../games/templates";
-@source "../../../games/static/games/app.js";
+@source "../../../games/static/games/js";
 @source "../../../games/*.py";
 
 @theme {
@@ -56,7 +56,7 @@
 }
 
 @layer components {
-  /* The one button style. .pressed is added by app.js and held briefly, so even a quick tap shows. */
+  /* The one button style. .pressed is added by js/press.js and stays until the next page shows. */
   .btn {
     @apply rounded-md border border-line bg-panel px-3.5 py-2.5 text-bone;
     @apply transition duration-100 ease-out [-webkit-tap-highlight-color:transparent];

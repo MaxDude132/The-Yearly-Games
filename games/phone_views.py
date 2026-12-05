@@ -275,7 +275,7 @@ def react(request, code):
 
 @require_GET
 def state(request, code):
-    """The game's version number, for app.js to know when to reload."""
+    """The game's version number, for js/live.js to know when to update."""
     game = Game.objects.filter(join_code=code).first()
     if game is None:
         raise Http404("No game with this code")
