@@ -14,7 +14,7 @@
         {% if host and decision.on_phone %}<p class="m-0 text-sm text-gold">📱 {% blocktranslate with name=decision.name %}{{ name }} can answer on their phone, or you can answer here.{% endblocktranslate %}</p>{% endif %}
         <form method="post" action="{{ action }}" class="flex flex-col gap-2">{% csrf_token %}
           <input type="hidden" name="position" value="{{ decision.position }}">
-          {% for index, label in decision.options %}<button type="submit" class="btn px-4 py-3.5 text-left font-semibold hover:border-ember" name="choice" value="{{ index }}">{{ label }}</button>
+          {% for index, label in decision.options %}<button type="submit" class="btn px-4 py-3.5 text-left font-semibold" name="choice" value="{{ index }}">{{ label }}</button>
           {% endfor %}
           {% if host %}<button type="submit" class="btn mt-1 px-4 py-2.5 text-left text-moss" name="choice" value="random">🎲 {% translate "Let the dice decide" %}</button>{% endif %}
         </form>

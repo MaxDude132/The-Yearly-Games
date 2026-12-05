@@ -148,3 +148,12 @@ class MapPageTests(TestCase):
         page = self.client.get("/").content.decode()
         replay = page[page.index("data-replay") :]
         self.assertEqual(replay.count("data-frame "), self.game.round)  # one map per round
+
+    def test_a_face_without_a_name_or_photo_shows_the_tribute_number(self):
+        self.client.post("/roster/", setup_form(self.game, lambda position: False, action="start"))
+        self.game.tributes.filter(position=11).update(name="")
+        self.client.post("/round/next/")
+        page = self.client.get("/").content.decode()
+        self.assertIn(">12</span>", page)  # their card
+        if self.game.tributes.get(position=11).alive:
+            self.assertIn(">12</text>", page[page.index("data-map") :])  # and the map

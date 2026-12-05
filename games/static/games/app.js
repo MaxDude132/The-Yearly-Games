@@ -1,9 +1,9 @@
 // Small touches on top of the server-rendered pages: press feedback, scrolling the story,
 // the phone story/board switch, the "here" ticks, photo upload and live updates. All game logic is on the server.
-const PRESS_TIME = 160; // milliseconds a tapped button stays pressed before its form is sent
 let pressing = false;
 
-// Show the press first, then send the form: otherwise the page reloads before the tap can be seen.
+// Show the press and send the form at once: the pressed look stays until the next page shows.
+// One tap only: a second tap while the page loads is ignored.
 document.addEventListener('click', (event) => {
   const button = event.target.closest('button');
   if (!button || button.disabled || !button.form || (button.type && button.type !== 'submit')) return;
@@ -12,7 +12,7 @@ document.addEventListener('click', (event) => {
   pressing = true;
   button.classList.add('pressed');
   navigator.vibrate?.(12); // a short buzz on Android; iPhones ignore this
-  setTimeout(() => button.form.requestSubmit(button), PRESS_TIME);
+  button.form.requestSubmit(button);
 });
 
 // Coming back with the browser's back button restores the page as it was: undo the press.
@@ -244,9 +244,13 @@ if (musicFile) {
   music.loop = true;
   music.volume = 0.5;
   // The page reloads often: carry on where the song was.
+  // (Phones ignore a position set before the song is loaded, and do not always say goodbye
+  // before leaving a page: so set it once loaded, and remember it as it plays.)
   const resumeKey = `music-at-${musicFile}`;
-  music.currentTime = Number(sessionStorage.getItem(resumeKey)) || 0;
-  addEventListener('pagehide', () => sessionStorage.setItem(resumeKey, music.currentTime));
+  music.addEventListener('loadedmetadata', () => {
+    music.currentTime = Number(sessionStorage.getItem(resumeKey)) || 0;
+  }, { once: true });
+  music.addEventListener('timeupdate', () => sessionStorage.setItem(resumeKey, music.currentTime));
   // Another app, another tab, the screen turned off: silence until the page is back.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) music.pause();

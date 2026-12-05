@@ -98,7 +98,9 @@ def _setup_page(request, game):
 
 
 def _letters(row):
-    return display_name(row).strip()[:2]
+    """What a face without a photo shows: the name's first letters, or the number without a name."""
+    name = row.name.strip()
+    return name[:2] if name else str(row.position + 1)
 
 
 def _join(request, game):
