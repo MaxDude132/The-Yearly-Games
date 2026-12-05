@@ -1,0 +1,9 @@
+{% load i18n %}{# The arena map after the last round (views.arena_map). #}
+<figure class="m-0 flex flex-col gap-1" data-map>
+  <figcaption class="flex flex-wrap items-baseline justify-between gap-2">
+    <span class="font-display text-lg leading-none font-bold tracking-[.06em] text-gold uppercase">🗺️ {{ arena_map.name }}</span>
+    {% if arena_map.when %}<span class="text-sm text-moss">{% blocktranslate with when=arena_map.when %}After {{ when }}{% endblocktranslate %}</span>{% endif %}
+  </figcaption>
+  {{ arena_map.svg }}
+  {% if arena_map.legend %}<p class="m-0 text-xs leading-relaxed text-moss">{{ arena_map.legend|join:" · " }}</p>{% endif %}
+</figure>

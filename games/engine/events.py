@@ -1,5 +1,6 @@
 """Things that happen to tributes: arena disasters, the feast, accidents, berries, traps, using items."""
 
+from .arena_map import CENTRE
 from .catalogue import FOOD, HEALING, WEAPON
 from .combat import fight
 from .state import add_grudge, find_item, remove_item, same_alliance
@@ -13,15 +14,49 @@ def random_item(arena, kind=None):
 
 # ---------- arena-wide ----------
 
+# The terrains each disaster prefers to strike (any zone can be hit; these three times as often).
+DISASTER_TERRAINS = {
+    "flood": {"lake", "river", "stream", "sea", "wave", "reef", "swamp", "marsh", "dam", "beach", "island"},
+    "wall-of-fire": {"forest", "grove", "jungle", "meadow", "field", "orchard", "park", "lava", "volcano"},
+    "deep-freeze": {"mountain", "peak", "ice", "snow", "glacier", "cliff", "hills"},
+    "muttations": {"jungle", "monkeys", "jabberjays", "forest", "ruins", "swamp", "tunnel", "cave", "streets",
+                   "stands"},
+    "wasp-swarm": {"forest", "grove", "jungle", "orchard", "meadow", "oasis"},
+}  # fmt: skip
+DISASTER_DEATH_FACTOR = 2  # a disaster strikes part of the map, but harder there
 
-def arena_event(arena, event, death_chance=0.12, shielded=None):
-    """A disaster hits everyone. Each tribute has a small chance to be caught;
-    the right kind of item (event.counter) often saves them. A shielded tribute is never caught."""
+
+def disaster_zones(arena, event):
+    """(epicentre, zones hit): an open zone that suits the disaster, and its open neighbours."""
+    closed = arena.map.closed(arena.day)
+    open_zones = [zone for zone in arena.map.zones if zone.id not in closed]
+    liked = DISASTER_TERRAINS.get(event.key, set())
+    weights = [3 if zone.terrain in liked else 1 for zone in open_zones]
+    epicentre = open_zones[arena.dice.weighted_index(weights)].id
+    return epicentre, disaster_area(arena, epicentre)
+
+
+def disaster_area(arena, epicentre):
+    closed = arena.map.closed(arena.day)
+    return {epicentre, *[zone for zone in arena.map.neighbours(epicentre) if zone not in closed]}
+
+
+def arena_event(arena, event, death_chance=0.12, shielded=None, epicentre=None):
+    """A disaster hits one part of the arena: a zone (the epicentre) and the zones around it.
+    Each tribute there has a chance to be caught; the right kind of item (event.counter) often saves
+    them. A shielded tribute is never caught."""
     if event.is_feast:
         return feast(arena)
-    arena.add_to_story("arena", arena.catalogue.intro(event))
+    if epicentre is None:
+        epicentre, area = disaster_zones(arena, event)
+    else:
+        area = disaster_area(arena, epicentre)
+    death_chance *= DISASTER_DEATH_FACTOR
+    arena.add_to_story("arena", arena.catalogue.intro(event), zone=epicentre)
     anyone_caught = False
     for tribute in arena.living():
+        if tribute.zone not in area:
+            continue
         roll = arena.dice.random()
         if roll >= death_chance + 0.2:
             continue  # not caught
@@ -47,10 +82,12 @@ def arena_event(arena, event, death_chance=0.12, shielded=None):
 def feast(arena):
     """Half the tributes risk the Cornucopia: they pair off and fight, and survivors take a prize."""
     arena.feast_happened = True
-    arena.add_to_story("arena", arena.line("arena.feast_announced"))
+    arena.add_to_story("arena", arena.line("arena.feast_announced"), zone=CENTRE)
     attendees = [t for t in arena.dice.shuffle(arena.living()) if arena.dice.chance(0.5)]
     if not attendees:
         return arena.add_to_story("", arena.line("arena.feast_empty"))
+    for tribute in attendees:
+        tribute.zone = CENTRE
     for i in range(0, len(attendees) - 1, 2):
         a, b = attendees[i], attendees[i + 1]
         if not same_alliance(a, b):

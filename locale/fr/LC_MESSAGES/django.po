@@ -521,3 +521,210 @@ msgstr "Les canons retentissent…"
 
 msgid "Music"
 msgstr "Musique"
+
+msgid "nobody there"
+msgstr "personne"
+
+msgid "Map"
+msgstr "Carte"
+
+msgid "you are circled"
+msgstr "tu es encerclé"
+
+msgid "This year's arena"
+msgstr "L'arène de cette année"
+
+msgid "Another arena"
+msgstr "Une autre arène"
+
+msgid "After %(when)s"
+msgstr "Après : %(when)s"
+
+msgid "Map of the arena"
+msgstr "Carte de l'arène"
+
+msgid "Sealed off"
+msgstr "Scellée"
+
+msgid "The Lakeside Woods"
+msgstr "Les Bois du lac"
+
+msgid "The Clockwork Jungle"
+msgstr "La Jungle horloge"
+
+msgid "The Poisoned Paradise"
+msgstr "Le Paradis empoisonné"
+
+msgid "The Drowned Valley"
+msgstr "La Vallée engloutie"
+
+msgid "The Frozen Wastes"
+msgstr "Les Terres gelées"
+
+msgid "The Fallen Capital"
+msgstr "La Capitale déchue"
+
+msgid "The Scorched Desert"
+msgstr "Le Désert brûlant"
+
+msgid "The Volcano Isle"
+msgstr "L'Île du volcan"
+
+msgid "The Old Stadium"
+msgstr "Le Vieux Stade"
+
+msgid "The Misty Marsh"
+msgstr "Le Marais brumeux"
+
+msgid "The Red Canyons"
+msgstr "Les Canyons rouges"
+
+msgid "The Archipelago"
+msgstr "L'Archipel"
+
+msgid "Cornucopia"
+msgstr "Corne d'abondance"
+
+msgid "Forest"
+msgstr "Forêt"
+
+msgid "Grove"
+msgstr "Bosquet"
+
+msgid "Lake"
+msgstr "Lac"
+
+msgid "River"
+msgstr "Rivière"
+
+msgid "Poisoned stream"
+msgstr "Ruisseau empoisonné"
+
+msgid "Meadow"
+msgstr "Prairie"
+
+msgid "Wheat field"
+msgstr "Champ de blé"
+
+msgid "Orchard"
+msgstr "Verger"
+
+msgid "Cliffs"
+msgstr "Falaises"
+
+msgid "Hills"
+msgstr "Collines"
+
+msgid "Mountain"
+msgstr "Montagne"
+
+msgid "Volcano"
+msgstr "Volcan"
+
+msgid "Lava fields"
+msgstr "Champs de lave"
+
+msgid "Ash plain"
+msgstr "Plaine de cendres"
+
+msgid "Jungle"
+msgstr "Jungle"
+
+msgid "Lightning tree"
+msgstr "Arbre à éclairs"
+
+msgid "Blood rain"
+msgstr "Pluie de sang"
+
+msgid "Poison fog"
+msgstr "Brouillard empoisonné"
+
+msgid "Monkey trees"
+msgstr "Arbres aux singes"
+
+msgid "Jabberjay grove"
+msgstr "Bosquet des geais bavards"
+
+msgid "Giant wave"
+msgstr "Vague géante"
+
+msgid "Salt water"
+msgstr "Eau salée"
+
+msgid "Beach"
+msgstr "Plage"
+
+msgid "Island"
+msgstr "Île"
+
+msgid "Reef"
+msgstr "Récif"
+
+msgid "Dam"
+msgstr "Barrage"
+
+msgid "Ruins"
+msgstr "Ruines"
+
+msgid "Frozen lake"
+msgstr "Lac gelé"
+
+msgid "Snowfield"
+msgstr "Champ de neige"
+
+msgid "Glacier"
+msgstr "Glacier"
+
+msgid "Peak"
+msgstr "Sommet"
+
+msgid "Caves"
+msgstr "Grottes"
+
+msgid "Streets"
+msgstr "Rues"
+
+msgid "Plaza"
+msgstr "Place"
+
+msgid "Towers"
+msgstr "Tours"
+
+msgid "Tunnels"
+msgstr "Tunnels"
+
+msgid "Park"
+msgstr "Parc"
+
+msgid "Dunes"
+msgstr "Dunes"
+
+msgid "Oasis"
+msgstr "Oasis"
+
+msgid "Canyon"
+msgstr "Canyon"
+
+msgid "Mesa"
+msgstr "Mesa"
+
+msgid "Salt flats"
+msgstr "Désert de sel"
+
+msgid "Stands"
+msgstr "Gradins"
+
+msgid "Swamp"
+msgstr "Marécage"
+
+msgid "Marsh"
+msgstr "Marais"
+
+msgid "Replay the Games"
+msgstr "Revoir les Jeux"
+
+msgid "Play"
+msgstr "Lecture"
+
+msgid "Round"
+msgstr "Tour"

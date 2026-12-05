@@ -145,5 +145,8 @@
 {"model":"content.questionoptiontranslation","fields":{"option":["raid",0],"language":"fr","label":"Les attaquer"}},
 {"model":"content.questionoption","fields":{"question":["raid"],"position":1}},
 {"model":"content.questionoptiontranslation","fields":{"option":["raid",1],"language":"en","label":"Lie low"}},
-{"model":"content.questionoptiontranslation","fields":{"option":["raid",1],"language":"fr","label":"Rester caché"}}
+{"model":"content.questionoptiontranslation","fields":{"option":["raid",1],"language":"fr","label":"Rester caché"}},
+{"model":"content.question","fields":{"key":"gamemaker_zone"}},
+{"model":"content.questiontranslation","fields":{"question":["gamemaker_zone"],"language":"en","text":"{sponsor}, where does the disaster strike?"}},
+{"model":"content.questiontranslation","fields":{"question":["gamemaker_zone"],"language":"fr","text":"{sponsor}, où frappe le désastre ?"}}
 ]

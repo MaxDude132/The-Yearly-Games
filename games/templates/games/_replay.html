@@ -1,0 +1,10 @@
+{% load i18n %}{# The recap's replay: the map after each round. app.js shows one frame at a time (data-replay). #}
+<div class="flex flex-col gap-2 rounded-md border border-line p-3" data-replay>
+  <h3 class="m-0 text-sm tracking-widest text-ember uppercase">🗺️ {% translate "Replay the Games" %}</h3>
+  {% for frame in replay %}<div data-frame data-label="{{ frame.label }}" {% if not forloop.last %}hidden{% endif %}>{{ frame.svg }}</div>{% endfor %}
+  <div class="flex items-center gap-3">
+    <button type="button" class="btn" data-replay-play>▶ {% translate "Play" %}</button>
+    <input type="range" min="0" max="{{ replay|length|add:'-1' }}" value="{{ replay|length|add:'-1' }}" class="flex-1 accent-ember" aria-label="{% translate 'Round' %}">
+    <span class="w-24 text-right text-sm text-moss" data-frame-label></span>
+  </div>
+</div>

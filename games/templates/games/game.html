@@ -31,6 +31,10 @@
         {% endif %}
       </section>
       <aside class="flex flex-col gap-2 overflow-y-auto border-l border-line p-4 max-md:hidden max-md:border-0 max-md:group-[.show-board]:flex">
+        <details class="rounded-md border border-line p-2" open>
+          <summary class="cursor-pointer text-sm text-moss">{% translate "Map" %}</summary>
+          {% include "games/_map.html" %}
+        </details>
         {% if scores and not recap %}<div class="rounded-md border border-moon px-3 py-2 text-[.85rem]" data-scores><span class="text-moon">{% translate "Bets" %}:</span> {% for score in scores %}{% if not forloop.first %} · {% endif %}{{ score.name }} {{ score.points }}{% endfor %}</div>{% endif %}
         {% for card in cards %}
         <div class="flex flex-col gap-1 rounded-md border border-line bg-panel px-3 py-2 {% if not card.alive %}opacity-55{% endif %}">

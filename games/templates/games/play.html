@@ -64,6 +64,11 @@
 
       {% include "games/_crowd_phone.html" %}
 
+      {% if arena_map %}<details class="rounded-md border border-line p-3">
+        <summary class="cursor-pointer text-sm text-moss">🗺️ {% translate "Map" %}{% if card %} · {% translate "you are circled" %}{% endif %}</summary>
+        {% include "games/_map.html" %}
+      </details>{% endif %}
+
       <form method="post" action="{% url 'play_leave' game.join_code %}" class="mt-auto">{% csrf_token %}
         <button type="submit" class="btn text-sm text-moss">{% translate "Not you? Choose another seat" %}</button>
       </form>

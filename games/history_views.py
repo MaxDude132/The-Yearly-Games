@@ -18,5 +18,8 @@ def hall_of_fame(request, game):
 def shared_recap(request, code):
     past = get_object_or_404(PastGame.objects.prefetch_related("tributes", "bet_scores"), share_code=code)
     results = past.tributes.values("name", "place", "kills", "cheers")
-    context = {"past": past, "winner": past.winner, "titles": titles.titles(list(results))}
+    context = {
+        "past": past, "winner": past.winner, "titles": titles.titles(list(results)),
+        "arena": history.arena_name(past.arena_theme),
+    }  # fmt: skip
     return render(request, "games/shared_recap.html", context)

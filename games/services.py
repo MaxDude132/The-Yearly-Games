@@ -11,7 +11,7 @@ import secrets
 from django.db import transaction
 
 from content import models as content
-from games import crowd, history, models
+from games import arena_themes, crowd, history, models
 from games.bets import score_bets
 from games.engine.catalogue import ArenaEvent, Catalogue, Item, Line
 from games.engine.dice import Dice
@@ -54,6 +54,8 @@ def get_game(session_key):
         models.Tribute.objects.bulk_create(
             models.Tribute(game=game, position=position) for position in range(DEFAULT_TRIBUTE_COUNT)
         )
+    if not game.arena_theme:  # new, or made before arenas existed
+        arena_themes.choose_arena(game)
     return game
 
 
@@ -94,6 +96,7 @@ def reset_game(game):
     game.status = models.Game.Status.SETUP
     game.rehearsal = False
     game.save(update_fields=["status", "rehearsal", "updated_at"])
+    arena_themes.choose_arena(game)  # the next arena of the rotation, with a new layout
 
 
 def clear_arena(game):
@@ -104,7 +107,8 @@ def clear_arena(game):
     models.TributeTag.objects.filter(tribute__game=game).delete()
     models.Grudge.objects.filter(tribute__game=game).delete()
     models.Debt.objects.filter(tribute__game=game).delete()
-    game.tributes.update(alive=True, wounded=False, alliance=0, kills=0, died_on_day=0, goal="")
+    game.map_positions.all().delete()
+    game.tributes.update(alive=True, wounded=False, alliance=0, kills=0, died_on_day=0, goal="", zone=0)
     game.round = game.day = game.alliance_count = game.first_new_entry = 0
     game.feast_happened = False
     game.winner = None
@@ -133,6 +137,7 @@ def load_arena(game, catalogue, dice, ask):
             alliance=row.alliance,
             kills=row.kills,
             died_on_day=row.died_on_day,
+            zone=row.zone,
         )
         for row in rows
     ]
@@ -166,6 +171,7 @@ def load_arena(game, catalogue, dice, ask):
             item=entry.item.key if entry.item_id else None,
             n=entry.n,
             names=tuple(id_of[name.tribute_id] for name in entry.names.all()),
+            zone=entry.zone,
         )
         for entry in entries
     ]
@@ -180,6 +186,7 @@ def load_arena(game, catalogue, dice, ask):
         voters=game.voters,
         no_conflict_votes=game.no_conflict_votes,
         victors=victors,
+        arena_map=arena_themes.build_map(game),
     )  # fmt: skip
 
 
@@ -191,7 +198,15 @@ def save_arena(game, arena):
     for row, tribute in zip(rows, arena.tributes, strict=True):
         row.alive, row.wounded, row.alliance = tribute.alive, tribute.wounded, tribute.alliance
         row.kills, row.died_on_day, row.goal = tribute.kills, tribute.died_on_day, tribute.goal
-    models.Tribute.objects.bulk_update(rows, ["alive", "wounded", "alliance", "kills", "died_on_day", "goal"])
+        row.zone = tribute.zone
+    models.Tribute.objects.bulk_update(
+        rows, ["alive", "wounded", "alliance", "kills", "died_on_day", "goal", "zone"]
+    )
+    game.map_positions.filter(round=arena.round).delete()
+    models.MapPosition.objects.bulk_create(
+        models.MapPosition(game=game, round=arena.round, tribute=row, zone=tribute.zone, alive=tribute.alive)
+        for row, tribute in zip(rows, arena.tributes, strict=True)
+    )
 
     models.TributeItem.objects.filter(tribute__game=game).delete()
     models.Grudge.objects.filter(tribute__game=game).delete()
@@ -233,6 +248,7 @@ def save_arena(game, arena):
             victor=None if entry.victor is None else victor_rows[entry.victor],
             item=item_rows[entry.item] if entry.item else None,
             n=entry.n,
+            zone=entry.zone,
         )
         for offset, entry in enumerate(new_entries)
     )

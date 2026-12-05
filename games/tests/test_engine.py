@@ -308,10 +308,23 @@ class EngineTests(TestCase):
         for seed in range(100):
             arena, tributes = self.arena_with_story()
             arena.dice = Dice(seed)
-            arena_event(arena, disaster, death_chance=1.0, shielded=tributes[3])
+            arena_event(arena, disaster, death_chance=1.0, shielded=tributes[3], epicentre=tributes[3].zone)
             self.assertTrue(tributes[3].alive)
             self.assertFalse(tributes[3].wounded)
             self.assertIn("arena.shielded", [entry.line.group for entry in arena.log])
+
+    def test_a_disaster_only_hits_its_part_of_the_arena(self):
+        from games.engine.events import arena_event
+
+        disaster = self.catalogue.arena_events[0]
+        for seed in range(50):
+            arena, tributes = self.arena_with_story()
+            arena.dice = Dice(seed)
+            for tribute in tributes:
+                tribute.zone = 13  # all on one edge of the map
+            arena_event(arena, disaster, death_chance=1.0, epicentre=7)  # the opposite edge
+            self.assertEqual(arena.map.distance(7, 13), 4)
+            self.assertTrue(all(t.alive and not t.wounded for t in tributes))
 
     def test_the_gamemaker_never_shields_themselves(self):
         from games.engine.rounds import ask_shield

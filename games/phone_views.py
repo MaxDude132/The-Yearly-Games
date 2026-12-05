@@ -126,6 +126,8 @@ def _playing_page(request, game, kind, row):
 
     context["powers"] = phone_extras.powers(game, kind, row, arena)
     context |= _crowd(game, kind, row)
+    highlight = row.position if kind == players.TRIBUTE else None
+    context["arena_map"] = views.arena_map(game, arena, rows, names, translator, highlight)
 
     if players.decides(decision, kind, row):
         context["decision"] = views._decision_context(

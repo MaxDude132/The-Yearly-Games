@@ -37,6 +37,9 @@ class Game(models.Model):
     # Set while a round waits for a player's answer. The round is replayed from this seed
     # and the saved answers, so it always unfolds the same way.
     round_seed = models.BigIntegerField(null=True, blank=True)
+    # The arena (arena_themes.py): its theme and the seed of its layout.
+    arena_theme = models.CharField(max_length=30, blank=True)
+    arena_seed = models.BigIntegerField(default=0)
     first_new_entry = models.PositiveIntegerField(default=0)  # story entries from here on are new
     # Players join from their phones at /play/<join_code>/ (the QR code). Set the first time it is needed.
     join_code = models.CharField(max_length=12, unique=True, null=True, blank=True)
@@ -64,6 +67,7 @@ class Tribute(models.Model):
     alliance = models.PositiveIntegerField(default=0)  # 0 means no alliance
     kills = models.PositiveIntegerField(default=0)
     died_on_day = models.PositiveIntegerField(default=0)
+    zone = models.PositiveSmallIntegerField(default=0)  # where on the map; where they fell, once dead
 
     class Meta:
         ordering = ["position"]
@@ -159,6 +163,7 @@ class LogEntry(models.Model):
     victor = models.ForeignKey(PastVictor, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     item = models.ForeignKey(Item, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     n = models.PositiveIntegerField(null=True, blank=True)
+    zone = models.PositiveSmallIntegerField(null=True, blank=True)  # where it happened on the map
 
     class Meta:
         ordering = ["position"]
@@ -191,6 +196,19 @@ class Answer(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["game", "round", "position"], name="unique_answer_position")
         ]
+
+
+class MapPosition(models.Model):
+    """Where a tribute was at the end of a round, for the map replay in the recap."""
+
+    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="map_positions")
+    round = models.PositiveIntegerField()
+    tribute = models.ForeignKey(Tribute, on_delete=models.CASCADE, related_name="+")
+    zone = models.PositiveSmallIntegerField()
+    alive = models.BooleanField()
+
+    class Meta:
+        ordering = ["round", "tribute__position"]
 
 
 class PlayedRound(models.Model):
@@ -316,6 +334,7 @@ class PastGame(models.Model):
     edition = models.PositiveIntegerField()  # which Yearly Games: 1 = the first
     finished_on = models.DateField(auto_now_add=True)
     days = models.PositiveIntegerField()
+    arena_theme = models.CharField(max_length=30, blank=True)  # arena_themes.py
     share_code = models.CharField(max_length=12, unique=True)  # the shared recap: /recap/<share_code>/
 
     class Meta:

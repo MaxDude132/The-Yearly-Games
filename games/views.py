@@ -11,13 +11,14 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
+from games import arena_themes, crowd, history, players, services, titles, undo
 from games import bets as bet_tools
-from games import crowd, history, players, services, titles, undo
 from games import roster as roster_tools
 from games.engine.combat import strength_bonus
 from games.engine.dice import Dice
 from games.engine.rounds import is_night_round
 from games.engine.state import Victor, alliance_leader, holds_grudge, owes_life, same_alliance
+from games.map_svg import map_svg
 from games.models import Game
 from games.render import Translator, current_language, display_name, ordinal, victor_display_name
 from games.styles import STATUS_PILLS, story_classes
@@ -71,6 +72,10 @@ def _setup_page(request, game):
         "games/setup.html",
         {
             "music": MENU_MUSIC,
+            "arena_preview": {
+                "name": arena_themes.theme_of(game).name,
+                "svg": map_svg(arena_themes.build_map(game), []),
+            },
             "rows": [{"tribute": row, "number": row.position + 1, "letters": _letters(row)} for row in rows],
             "victors": [
                 {"victor": row, "number": row.position + 1, "letters": _victor_letters(row)}
@@ -135,6 +140,9 @@ def _game_page(request, game, template="games/game.html", **extra):
             "heading": entry.style.startswith("heading"),
             "html": translator.story(entry, name_of, victor_name_of=victor_name_of),
             "fallen": _fallen(entry, rows, names) if index >= first_new else [],
+            "where": arena_themes.zone_label(arena.map.zones[entry.zone].terrain)
+            if entry.zone is not None and arena.round > 1
+            else "",
         }
         for index, entry in enumerate(arena.log)
     ]
@@ -186,6 +194,8 @@ def _game_page(request, game, template="games/game.html", **extra):
             "predictions": _predictions(game, arena, rows, names, victor_names) if arena.winner else [],
             "favourite": _favourite(game, names) if not arena.winner else None,
             "duel": cards[:2] if len(arena.living()) == 2 and not arena.winner else None,  # alive first
+            "arena_map": arena_map(game, arena, rows, names, translator),
+            "replay": _replay(game, arena, rows, names, translator) if arena.winner else [],
             "share_url": history.share_url(request, game),
             "confirm_quit": "confirm_quit" in request.GET,
             "can_undo": undo.can_undo(game),
@@ -202,6 +212,52 @@ def _game_page(request, game, template="games/game.html", **extra):
 # Background music (static files), played by app.js once a browser turns it on.
 MENU_MUSIC = "games/music/menu.mp3"  # setup: "Advert Music" by blesksound
 GAMES_MUSIC = "games/music/games.mp3"  # during the Games: "Scary Music" by sub_clair
+
+
+def arena_map(game, arena, rows, names, translator, highlight=None):
+    """The map after the last round (empty before the gong): the arena's name, when, and the picture."""
+    people = (
+        [
+            {
+                "position": row.position, "zone": tribute.zone, "alive": tribute.alive,
+                "name": names[row.position], "letters": _letters(row) or str(row.position + 1),
+                "photo": row.photo.url if row.photo else "",
+            }
+            for row, tribute in zip(rows, arena.tributes, strict=True)
+        ]
+        if arena.round
+        else []
+    )  # fmt: skip
+    night = is_night_round(arena.round)
+    return {
+        "name": arena_themes.theme_of(game).name,
+        "legend": arena_themes.legend(arena.map),
+        "when": translator.phase(arena.round, arena.day, night) if arena.round else "",
+        "svg": map_svg(arena.map, people, arena.map.closed(arena.day) if arena.round else (), highlight),
+    }
+
+
+def _replay(game, arena, rows, names, translator):
+    """The recap's replay: the map after each round, from the saved positions (initials only)."""
+    by_round = {}
+    for position in game.map_positions.all():
+        by_round.setdefault(position.round, {})[position.tribute_id] = position
+    frames = []
+    for round_number in sorted(by_round):
+        day, night = round_number // 2, is_night_round(round_number)
+        people = [
+            {
+                "position": row.position, "zone": by_round[round_number][row.pk].zone,
+                "alive": by_round[round_number][row.pk].alive, "name": names[row.position],
+                "letters": _letters(row) or str(row.position + 1),
+            }
+            for row in rows
+            if row.pk in by_round[round_number]
+        ]  # fmt: skip
+        svg = map_svg(arena.map, people, arena.map.closed(day) if round_number > 1 else (), faces=False)
+        frames.append({"label": translator.phase(round_number, day, night), "svg": svg})
+    return frames
+
 
 FALLEN_STAGGER = 0.8  # seconds between two faces in the sky (and two cannon shots, see app.js)
 
@@ -323,12 +379,21 @@ def _status(tribute):
 
 
 def _option_labels(decision, arena, translator, names):
-    """The buttons of a question. A sponsor gift offers tributes, each shown with its condition."""
+    """The buttons of a question. A sponsor gift offers tributes, each shown with its condition;
+    the Gamemaker's "where?" offers zones, each with who is there."""
+    if decision.option_zones:
+        return [_zone_option(arena, zone, names) for zone in decision.option_zones]
     labels = translator.option_labels(decision, names.__getitem__)
     if not decision.option_tributes:
         return labels
     pairs = zip(labels, decision.option_tributes, strict=True)
     return [f"{label} · {_status(tribute)}" for label, tribute in pairs]
+
+
+def _zone_option(arena, zone, names):
+    inside = [names[t.id] for t in arena.living() if t.zone == zone]
+    label = arena_themes.zone_label(arena.map.zones[zone].terrain)
+    return f"{label} · {', '.join(inside) if inside else _('nobody there')}"
 
 
 def _person(tribute, translator, names):
@@ -415,6 +480,8 @@ def roster(request, game):
         services.start_game(game)
     elif action == "rehearse":
         services.start_game(game, rehearsal=True)
+    elif action == "another-arena":
+        arena_themes.another_arena(game)
     return redirect("index")
 
 

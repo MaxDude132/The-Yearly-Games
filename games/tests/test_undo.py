@@ -15,7 +15,7 @@ def snapshot(game):
         "round": game.round,
         "winner": game.winner_id,
         "log": list(game.log.values_list("style", "line_id", "a_id", "b_id", "item_id", "n")),
-        "tributes": list(game.tributes.values_list("alive", "wounded", "alliance", "kills", "goal")),
+        "tributes": list(game.tributes.values_list("alive", "wounded", "alliance", "kills", "goal", "zone")),
         "items": sorted(game.tributes.values_list("pk", "carried__item_id")),
         "bets": list(game.bets.values_list("round", "points")),
     }

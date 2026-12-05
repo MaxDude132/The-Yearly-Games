@@ -8,6 +8,7 @@ from django.urls import reverse
 
 from games import bets as bet_tools
 from games import crowd, players
+from games.arena_themes import THEMES_BY_KEY
 from games.models import PastBetScore, PastGame, PastTribute
 from games.render import display_name, victor_display_name
 
@@ -27,8 +28,9 @@ def record(game, arena, rows):
     """Keeps the Games that just ended: everyone's place, kills, cheers and bet points."""
     cheers = crowd.cheer_counts(game)
     past = PastGame.objects.create(
-        game=game, edition=next_edition(game), days=arena.day, share_code=secrets.token_urlsafe(6)
-    )
+        game=game, edition=next_edition(game), days=arena.day, arena_theme=game.arena_theme,
+        share_code=secrets.token_urlsafe(6),
+    )  # fmt: skip
     PastTribute.objects.bulk_create(
         PastTribute(
             past_game=past, place=place, name=display_name(rows[t.id]), district=rows[t.id].district,
@@ -63,7 +65,7 @@ def hall_of_fame(game):
     winners = {past.edition: past for past in game.past_games.prefetch_related("tributes")}
     victors = [
         {"edition": past.edition, "year": past.finished_on.year, "name": past.winner.name,
-         "kills": past.winner.kills, "share_code": past.share_code}
+         "kills": past.winner.kills, "share_code": past.share_code, "arena": arena_name(past.arena_theme)}
         for past in winners.values()
     ]  # fmt: skip
     victors += [
@@ -88,6 +90,11 @@ def hall_of_fame(game):
         "games_played": len(winners),
         "tributes_seen": results.values("name").annotate(n=Count("pk")).count(),
     }  # fmt: skip
+
+
+def arena_name(theme_key):
+    theme = THEMES_BY_KEY.get(theme_key)
+    return theme.name if theme else ""
 
 
 def _most_wins(victors):

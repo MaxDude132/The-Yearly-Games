@@ -2,6 +2,7 @@
 
 from .catalogue import HEALING
 from .combat import fight
+from .movement import bring_together, nearby
 from .state import (
     BETRAYER,
     FEARED,
@@ -32,12 +33,12 @@ HIDDEN_SKIPPED = 0.5  # chance a sleeper who hid well is walked past at night
 COLD_HANDSHAKE = 0.4  # chance an alliance with a known betrayer falls through
 MERCY_WINS_OVER = 0.5  # chance a refusal turns into a yes when the offer comes from someone known for mercy
 CHASE_WEIGHTS = [70, 30]  # the tribute who spots someone sneaking off: follow them, or let them go
+LOOKS_NEXT_DOOR = 0.3  # chance to look in the neighbouring zones even when someone is in your own
 
 
 def meet_someone(arena, tribute, busy, is_night):
-    """tribute runs into someone who is not busy and not an ally.
-
-    Tributes with a grudge are more likely to find the person they hate.
+    """tribute runs into someone nearby (same zone, or the next one over) who is not busy and not
+    an ally, and walks over to them. Tributes with a grudge are more likely to find the person they hate.
     busy: tributes who already had their turn this round.
     """
     dice = arena.dice
@@ -46,6 +47,7 @@ def meet_someone(arena, tribute, busy, is_night):
         for other in arena.living()
         if other is not tribute and other not in busy and not same_alliance(tribute, other)
     ]
+    candidates = nearby(arena, tribute, candidates, look_further=dice.chance(LOOKS_NEXT_DOOR))
     if not candidates:
         group = "filler.night" if is_night else "filler.day"
         return arena.add_to_story("", arena.pick_line(group), a=tribute)
@@ -58,6 +60,7 @@ def meet_someone(arena, tribute, busy, is_night):
     else:
         other = dice.pick(candidates)
     busy.add(other)
+    bring_together(arena, tribute, other)
     if is_night and dice.chance(0.35):
         if has_tag(other, HIDDEN) and dice.chance(HIDDEN_SKIPPED):
             return arena.add_to_story("", arena.line("encounter.hidden_well"), a=tribute, b=other)

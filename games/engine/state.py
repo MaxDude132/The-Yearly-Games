@@ -5,6 +5,7 @@ No database and no screen code here, so the engine can run in tests and be repla
 
 from dataclasses import dataclass, field
 
+from .arena_map import plain_map
 from .catalogue import Item, Line
 from .memory import remember_kill
 
@@ -35,6 +36,7 @@ class Tribute:
     )  # ids of tributes who spared this one: they owe them a life
     kills: int = 0
     died_on_day: int = 0
+    zone: int = 0  # where on the map (arena_map.py): where they died, once dead
 
     @property
     def district(self):
@@ -64,6 +66,7 @@ class Entry:
     item: str | None = None  # item key
     n: int | None = None
     names: tuple[int, ...] = ()
+    zone: int | None = None  # where it happens on the map
 
 
 @dataclass
@@ -81,6 +84,7 @@ class Decision:
     n: int | None = None  # fills {n} / {nth} in the question
     option_tributes: tuple[Tribute, ...] = ()  # sponsor question: the options are these tributes
     option_events: tuple = ()  # gamemaker question: the options are these arena events
+    option_zones: tuple[int, ...] = ()  # gamemaker_zone question: the options are these zones
     for_whole_arena: bool = False
     vote_for: Tribute | None = None  # a vote: the absent tribute the voters decide for
     vote_number: int = 0  # this voter is number vote_number of vote_total
@@ -104,9 +108,10 @@ class Arena:
     def __init__(
         self, catalogue, dice, tributes, ask, *, log=None, round=0, day=0,
         alliance_count=0, feast_happened=False, winner=None, voters=NOBODY, no_conflict_votes=True,
-        victors=(),
+        victors=(), arena_map=None,
     ):  # fmt: skip
         self.catalogue = catalogue
+        self.map = arena_map or plain_map()
         self.dice = dice
         self.tributes = tributes
         self.victors = list(victors)  # past victors: outside the arena
@@ -128,8 +133,22 @@ class Arena:
     # ---------- story ----------
 
     def add_to_story(
-        self, style, line, *, a=None, b=None, sponsor=None, victor=None, item=None, n=None, names=()
+        self,
+        style,
+        line,
+        *,
+        a=None,
+        b=None,
+        sponsor=None,
+        victor=None,
+        item=None,
+        n=None,
+        names=(),
+        zone=None,
     ):
+        """zone: where it happens; by default where tribute a is."""
+        if zone is None and a is not None:
+            zone = a.zone
         self.log.append(
             Entry(
                 style, line,
@@ -140,6 +159,7 @@ class Arena:
                 item=item.key if item else None,
                 n=n,
                 names=tuple(tribute.id for tribute in names),
+                zone=zone,
             )
         )  # fmt: skip
 

@@ -8,7 +8,7 @@
     <main class="mx-auto flex w-full max-w-160 flex-col gap-4 overflow-y-auto p-4">
       <p class="m-0 rounded-md border-2 border-gold p-4 font-display text-[clamp(1.6rem,6vw,2.6rem)] leading-tight font-black text-gold uppercase">
         {% blocktranslate with name=winner.name kills=winner.kills %}{{ name }} wins with {{ kills }} kills.{% endblocktranslate %}</p>
-      <p class="m-0 text-moss">{{ past.finished_on|date:"DATE_FORMAT" }} · {% blocktranslate count days=past.days %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</p>
+      <p class="m-0 text-moss">{% if arena %}🗺️ {{ arena }} · {% endif %}{{ past.finished_on|date:"DATE_FORMAT" }} · {% blocktranslate count days=past.days %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</p>
 
       {% include "games/_titles.html" %}
       <h2 class="m-0 text-sm tracking-widest text-ember uppercase">{% translate "Final standings" %}</h2>

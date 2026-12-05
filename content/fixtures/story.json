@@ -430,5 +430,11 @@
 {"model":"content.storylinetranslation","fields":{"line":["alliance.lies_low",0],"language":"fr","text":"{a} repère l'alliance de {b} et garde son groupe hors de vue."}},
 {"model":"content.storyline","fields":{"group":"arena.fallen_vote","variant":0}},
 {"model":"content.storylinetranslation","fields":{"line":["arena.fallen_vote",0],"language":"en","text":"The fallen have voted: {names} choose what hits the arena next."}},
-{"model":"content.storylinetranslation","fields":{"line":["arena.fallen_vote",0],"language":"fr","text":"Les morts ont voté : {names} choisissent ce qui frappe l'arène."}}
+{"model":"content.storylinetranslation","fields":{"line":["arena.fallen_vote",0],"language":"fr","text":"Les morts ont voté : {names} choisissent ce qui frappe l'arène."}},
+{"model":"content.storyline","fields":{"group":"map.closes","variant":0}},
+{"model":"content.storylinetranslation","fields":{"line":["map.closes",0],"language":"en","text":"The Gamemakers seal off this part of the arena. {names} must run toward the Cornucopia."}},
+{"model":"content.storylinetranslation","fields":{"line":["map.closes",0],"language":"fr","text":"Les Juges scellent cette partie de l'arène. {names} doivent fuir vers la Corne d'abondance."}},
+{"model":"content.storyline","fields":{"group":"map.closes_empty","variant":0}},
+{"model":"content.storylinetranslation","fields":{"line":["map.closes_empty",0],"language":"en","text":"The Gamemakers seal off this part of the arena. The arena grows smaller."}},
+{"model":"content.storylinetranslation","fields":{"line":["map.closes_empty",0],"language":"fr","text":"Les Juges scellent cette partie de l'arène. L'arène rétrécit."}}
 ]

@@ -18,7 +18,7 @@ NEW_GROUPS = [
 QUESTIONS_THE_ENGINE_ASKS = {
     "cornucopia", "meeting", "alliance_offer", "sleeper", "loyalty", "trap", "berries", "final_duel",
     "sponsor", "victor_sponsor", "victor_sponsor_edition",
-    "gamemaker", "mercy", "shield", "goal", "bounty", "chase", "raid",
+    "gamemaker", "gamemaker_zone", "mercy", "shield", "goal", "bounty", "chase", "raid",
 }  # fmt: skip
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 KNOWN_PLACEHOLDERS = {"a", "b", "item", "n", "nth", "names", "sponsor", "victor"}

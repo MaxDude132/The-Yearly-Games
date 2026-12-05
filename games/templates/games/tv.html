@@ -23,11 +23,14 @@
     </main>
     {% else %}
     {# Big letters: the room reads it from the sofa. #}
-    <main class="overflow-y-auto px-8 py-6 text-[clamp(1.2rem,2.2vw,2.1rem)] after:block after:h-[60vh] after:content-['']" id="story" data-first-new="{{ first_new }}" data-suspense="{% translate 'The cannons sound…' %}">
+    <div class="flex min-h-0 flex-1 max-lg:flex-col">
+    <main class="min-w-0 flex-1 overflow-y-auto px-8 py-6 text-[clamp(1.2rem,2.2vw,2.1rem)] after:block after:h-[60vh] after:content-['']" id="story" data-first-new="{{ first_new }}" data-suspense="{% translate 'The cannons sound…' %}">
       {% if duel %}{% include "games/_duel.html" %}{% endif %}
       {% include "games/_story.html" %}
       {% if recap %}{% include "games/_recap.html" %}{% endif %}
     </main>
+    <aside class="overflow-y-auto border-line p-6 lg:w-[40%] lg:border-l max-lg:border-t">{% include "games/_map.html" %}</aside>
+    </div>
     {% if decision %}
     <aside class="fixed inset-x-0 bottom-0 flex items-center gap-5 border-t-2 border-ember bg-panel px-8 py-5" role="status">
       {% include "games/_avatar.html" with tribute=decision.tribute letters=decision.letters big=True %}

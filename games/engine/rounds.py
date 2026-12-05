@@ -1,10 +1,21 @@
 """The flow of the Games: the Bloodbath, then days and nights until one tribute is left."""
 
+from .arena_map import CENTRE
 from .beats import acts, alliance_raid, announce_rumour, fallen_vote, rumour_effects, rumour_of_today
 from .catalogue import ARMOR, FOOD, GEAR, HEALING, TRAP, WEAPON
 from .combat import fight
 from .encounters import ally_moment, meet_someone
-from .events import arena_event, build_trap, feast, hazard, random_item, strange_berries, use_random_item
+from .events import (
+    arena_event,
+    build_trap,
+    disaster_zones,
+    feast,
+    hazard,
+    random_item,
+    strange_berries,
+    use_random_item,
+)
+from .movement import bring_together, closing_story, gather_at_cornucopia, move_everyone, scatter
 from .state import (
     FEARED,
     HIDDEN,
@@ -69,6 +80,7 @@ def set_district_bonds(arena):
 
 def bloodbath(arena):
     dice = arena.dice
+    gather_at_cornucopia(arena)
     set_district_bonds(arena)
     rushers = []
     pack_grabbers = []
@@ -108,6 +120,7 @@ def bloodbath(arena):
         hunters = [r for r in rushers if r.alive and not same_alliance(r, tribute)]
         if tribute.alive and hunters and dice.chance(PACK_GRABBER_CAUGHT):
             fight(arena, dice.pick(hunters), tribute, 0.2, 0.7)
+    scatter(arena)
 
 
 # ---------- between rounds ----------
@@ -122,6 +135,27 @@ def ask_shield(arena, gamemaker, event):
         return None
     decision = Decision(
         gamemaker, "shield", len(candidates), sponsor=gamemaker, option_tributes=tuple(candidates),
+        for_whole_arena=True,
+    )  # fmt: skip
+    return candidates[arena.ask_player(decision)]
+
+
+WHERE_OPTIONS = 3  # zones the Gamemaker chooses from
+
+
+def ask_where(arena, gamemaker, event):
+    """The Gamemaker picks where the disaster strikes, among a few zones that suit it."""
+    if event.is_feast:
+        return None
+    candidates = []
+    for _ in range(WHERE_OPTIONS * 4):  # a few tries to find different zones
+        zone = disaster_zones(arena, event)[0]
+        if zone not in candidates:
+            candidates.append(zone)
+        if len(candidates) == WHERE_OPTIONS:
+            break
+    decision = Decision(
+        gamemaker, "gamemaker_zone", len(candidates), sponsor=gamemaker, option_zones=tuple(candidates),
         for_whole_arena=True,
     )  # fmt: skip
     return candidates[arena.ask_player(decision)]
@@ -158,7 +192,8 @@ def start_of_day(arena):
             for_whole_arena=True,
         )  # fmt: skip
         event = events[arena.ask_player(decision)]
-        arena_event(arena, event, shielded=ask_shield(arena, gamemaker, event))
+        epicentre = ask_where(arena, gamemaker, event)
+        arena_event(arena, event, shielded=ask_shield(arena, gamemaker, event), epicentre=epicentre)
     elif not arena.feast_happened and len(arena.living()) <= 8:
         feast(arena)
     elif arena.day > 1 and dice.chance(0.2):
@@ -230,8 +265,11 @@ def everyones_turn(arena, is_night):
         under_pressure = arena.day >= 5 or len(arena.living()) <= 5
         trap_material = find_item(tribute, TRAP)
         ally = dice.pick(
-            [o for o in arena.living() if o is not tribute and same_alliance(tribute, o) and o not in busy]
-        )
+            [
+                o for o in arena.living()
+                if o is not tribute and same_alliance(tribute, o) and o not in busy and o.zone == tribute.zone
+            ]
+        )  # fmt: skip
 
         # How likely each kind of turn is. Late in the game, more fights and fewer quiet moments.
         turn_weights = {
@@ -286,6 +324,7 @@ def final_duel(arena):
     The better tactic gives an edge, but luck still decides."""
     a, b = arena.living()
     a.alliance = b.alliance = 0
+    a.zone = b.zone = CENTRE  # the Gamemakers call the last two to the Cornucopia
     arena.add_to_story("arena", arena.line("finale.announced"), a=a, b=b)
     tactic_a = arena.decide(a, "final_duel", [1, 1, 1], a=a, b=b)
     tactic_b = arena.decide(b, "final_duel", [1, 1, 1], a=b, b=a)
@@ -346,9 +385,12 @@ def play_next_round(arena):
         acts(arena)
         if is_night:
             arena.rumour = rumour_of_today(arena)
+            move_everyone(arena, is_night)
         else:
             announce_rumour(arena)
             choose_goals(arena)
+            closing_story(arena)
+            move_everyone(arena, is_night)
             start_of_day(arena)
             alliance_raid(arena)
         everyones_turn(arena, is_night)
@@ -361,6 +403,7 @@ def play_next_round(arena):
                 a, b = dice.shuffle(arena.living())[:2]
                 a.alliance = b.alliance = 0
                 arena.dissolve_lonely_alliances()
+                bring_together(arena, b, a)  # the Gamemakers drive them together
                 fight(arena, a, b, 0, 0.9, mercy=False)
 
     fallen = arena.fallen_this_round

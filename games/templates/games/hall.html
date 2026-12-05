@@ -12,6 +12,7 @@
           <span class="w-12 text-gold tabular-nums">#{{ victor.edition }}</span>
           <span class="flex-1 font-semibold wrap-anywhere">{{ victor.name }}</span>
           {% if victor.kills is not None %}<span class="text-moss">{% blocktranslate count kills=victor.kills %}{{ kills }} kill{% plural %}{{ kills }} kills{% endblocktranslate %}</span>{% endif %}
+          {% if victor.arena %}<span class="text-moss max-sm:hidden">🗺️ {{ victor.arena }}</span>{% endif %}
           {% if victor.year %}<span class="text-moss tabular-nums">{{ victor.year }}</span>{% endif %}
           {% if victor.share_code %}<a class="text-gold" href="{% url 'shared_recap' victor.share_code %}">{% translate "Recap" %}</a>{% endif %}
         </div>{% empty %}<p class="m-0 text-moss">{% translate "No Games finished yet. The first victor will show up here." %}</p>{% endfor %}

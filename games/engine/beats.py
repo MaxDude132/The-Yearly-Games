@@ -80,6 +80,7 @@ def rumour_effects(arena, tribute):
 # ---------- alliance raids ----------
 RAID_CHANCE = 0.3
 RAID_WEIGHTS = [40, 60]  # attack the other alliance, or lie low
+RAID_REACH = 2  # zones an alliance walks to raid another
 
 
 def alliance_raid(arena):
@@ -89,12 +90,23 @@ def alliance_raid(arena):
     alliances = [a for a in alliances if len(alliance_members(arena, a)) >= 2]
     if len(alliances) < 2 or not dice.chance(RAID_CHANCE):
         return
-    ours, theirs = dice.shuffle(alliances)[:2]
-    leader, rival = alliance_leader(arena, ours), alliance_leader(arena, theirs)
+    ours = dice.pick(alliances)
+    leader = alliance_leader(arena, ours)
+    # Only an alliance close enough to reach today (two zones away at most).
+    within_reach = [
+        a for a in alliances
+        if a != ours and arena.map.distance(leader.zone, alliance_leader(arena, a).zone) <= RAID_REACH
+    ]  # fmt: skip
+    if not within_reach:
+        return
+    theirs = dice.pick(within_reach)
+    rival = alliance_leader(arena, theirs)
     if arena.decide(leader, "raid", RAID_WEIGHTS, a=leader, b=rival) == 1:
         return arena.add_to_story("", arena.line("alliance.lies_low"), a=leader, b=rival)
-    arena.add_to_story("bad", arena.line("alliance.raid"), a=leader, b=rival)
     attackers = dice.shuffle(alliance_members(arena, ours))
+    for attacker in attackers:  # they march to the rival camp
+        attacker.zone = rival.zone
+    arena.add_to_story("bad", arena.line("alliance.raid"), a=leader, b=rival)
     defenders = dice.shuffle(alliance_members(arena, theirs))
     for attacker, defender in zip(attackers, defenders, strict=False):
         if attacker.alive and defender.alive and arena.more_than_one_alive():
